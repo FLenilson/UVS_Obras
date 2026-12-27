@@ -374,6 +374,130 @@ tbody tr:hover td{background:#F9FAFB}
   .prest-row{grid-template-columns:1fr 1fr auto}
 }
 </style>
+<style>
+/* ══ COMPLEMENTO: NOTAS EMITIDAS / ADITIVOS ══ */
+.nf-tipo{display:inline-flex;border:1px solid var(--border2);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.nf-tipo button{border:none;background:#fff;padding:7px 14px;font:600 12px var(--font);color:var(--txt2);cursor:pointer}
+.nf-tipo button+button{border-left:1px solid var(--border2)}
+.nf-tipo button.on{background:var(--g);color:#fff}
+.nf-tipo button.on.ad{background:var(--info)}
+.nf-prev{display:none;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.nf-prev.show{display:flex}
+.nf-prev div{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--txt3)}
+.nf-prev b{display:block;font-size:13px;color:var(--txt);font-family:var(--mono)}
+.nf-prev .neg b{color:var(--err)}.nf-prev .pos b{color:var(--g)}
+.nf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.nf-bar .orc-busca{margin:0 0 0 auto}
+.nf-sync{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px}
+.nf-sync.ok{background:#DCFCE7;color:#166534}.nf-sync.loc{background:#FEF3C7;color:#92400E}
+.nf-tb td.n,.nf-tb th.n{text-align:right;white-space:nowrap;font-family:var(--mono)}
+.nf-tb tr.lk{cursor:pointer}
+.nf-tb tr.lk:hover td{background:var(--gl)}
+.nf-tb tfoot td{font-weight:700;background:var(--bg);border-top:2px solid var(--border2)}
+.nf-tb .neg{color:var(--err)}.nf-tb .pos{color:var(--g)}
+.nf-ext td{background:#FAFBFC;padding:0 8px 10px 28px}
+.nf-ext table{font-size:11.5px;margin-top:4px}
+.nf-ext th{background:none;font-size:9.5px}
+.nf-ext td{border-bottom:1px solid var(--border)}
+.nf-ic{background:none;border:1px solid var(--border2);border-radius:5px;padding:1px 6px;font-size:11px;cursor:pointer;color:var(--txt2)}
+.nf-ic:hover{border-color:var(--g);color:var(--g)}
+.nf-ic.del:hover{border-color:var(--err);color:var(--err)}
+.nf-chev{display:inline-block;width:12px;color:var(--g);transition:transform .15s}
+.nf-chev.ab{transform:rotate(90deg)}
+.nf-orig{font-size:9.5px;color:var(--txt3)}
+.nf-edit{outline:2px solid var(--warn);outline-offset:2px}
+</style>
+<style>
+/* ══ COMPLEMENTO: IMPORTAÇÃO DE RELATÓRIO ══ */
+.nfi-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw;overflow:auto}
+.nfi-ov.show{display:flex}
+.nfi-box{background:#fff;border-radius:14px;width:min(1280px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:94vh}
+.nfi-hd{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.nfi-hd h3{font-size:15px;margin:0}
+.nfi-hd .x{margin-left:auto;background:none;border:none;font-size:20px;cursor:pointer;color:var(--txt3)}
+.nfi-bd{padding:16px 20px;overflow:auto;flex:1}
+.nfi-ft{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--border);background:var(--bg);border-radius:0 0 14px 14px;flex-wrap:wrap}
+.nfi-drop{border:2px dashed var(--border2);border-radius:12px;padding:30px;text-align:center;color:var(--txt3);cursor:pointer;transition:.15s}
+.nfi-drop:hover,.nfi-drop.over{border-color:var(--g);background:var(--gl);color:var(--g)}
+.nfi-drop b{display:block;font-size:14px;color:var(--txt);margin:6px 0 4px}
+.nfi-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px}
+.nfi-map label{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;display:block;margin-bottom:3px}
+.nfi-map select{width:100%;font-size:12px;padding:5px 6px}
+.nfi-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.nfi-chip{border:1px solid var(--border2);background:#fff;border-radius:20px;padding:4px 11px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--txt2)}
+.nfi-chip.on{background:var(--txt);color:#fff;border-color:var(--txt)}
+.nfi-tb{width:100%;border-collapse:collapse;font-size:11.5px}
+.nfi-tb th{position:sticky;top:-16px;background:#F1F5F9;font-size:9.5px;text-transform:uppercase;color:var(--txt3);text-align:left;padding:6px 5px;z-index:1}
+.nfi-tb td{padding:4px 5px;border-bottom:1px solid var(--border);vertical-align:middle}
+.nfi-tb select,.nfi-tb input[type=text]{font-size:11.5px;padding:3px 5px;width:100%;min-width:0}
+.nfi-tb td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.nfi-tb tr.st-dup td,.nfi-tb tr.st-nao td,.nfi-tb tr.st-inv td{color:var(--txt3)}
+.nfi-tb tr.off td{opacity:.55}
+.nfi-st{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.nfi-st.ok{background:#DCFCE7;color:#166534}.nfi-st.conf{background:#FEF9C3;color:#854D0E}
+.nfi-st.obra{background:#FFEDD5;color:#9A3412}.nfi-st.nao{background:#FEE2E2;color:#991B1B}
+.nfi-st.dup{background:#E2E8F0;color:#475569}.nfi-st.inv{background:#FEE2E2;color:#991B1B}
+.nfi-orig{font-size:10px;color:var(--txt3);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nfi-neg{color:var(--err);font-weight:700}
+.nfi-lotes{margin-top:18px}
+.nfi-lotes table{width:100%;font-size:12px;border-collapse:collapse}
+.nfi-lotes td,.nfi-lotes th{padding:6px;border-bottom:1px solid var(--border);text-align:left}
+.nfi-lotes th{font-size:10px;color:var(--txt3);text-transform:uppercase}
+.nfi-load{padding:40px;text-align:center;color:var(--txt3)}
+</style>
+<style>
+/* ══ COMPLEMENTO v6: LOGIN / USUÁRIOS ══ */
+.au-ov{position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#00843D 0%,#00552A 100%);display:none;align-items:center;justify-content:center;padding:20px}
+.au-ov.show{display:flex}
+.au-box{background:#fff;border-radius:16px;width:min(380px,100%);padding:28px 26px;box-shadow:0 25px 70px rgba(0,0,0,.35)}
+.au-box h2{font-size:18px;margin:0 0 4px;color:var(--txt)}
+.au-box p{font-size:12px;color:var(--txt3);margin:0 0 18px}
+.au-box .fld{margin-bottom:12px}
+.au-box input[type=text],.au-box input[type=password]{width:100%}
+.au-box .btn-g{width:100%;justify-content:center;padding:11px;margin-top:4px}
+.au-err{display:none;background:#FEE2E2;color:#991B1B;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:12px}
+.au-err.show{display:block}
+.au-chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--txt2);margin:4px 0 10px}
+.au-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);border-radius:20px;padding:4px 6px 4px 12px;font-size:12px;color:var(--txt2);background:#fff;position:relative;cursor:pointer;white-space:nowrap}
+.au-chip b{color:var(--txt)}
+.au-chip .pf{font-size:10px;font-weight:700;text-transform:uppercase;border-radius:12px;padding:2px 8px;background:var(--gl);color:var(--g)}
+.au-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);min-width:190px;z-index:60;overflow:hidden}
+.au-menu.show{display:block}
+.au-menu button{display:block;width:100%;text-align:left;border:none;background:none;padding:10px 14px;font:500 12.5px var(--font);cursor:pointer;color:var(--txt)}
+.au-menu button:hover{background:var(--gl)}
+.au-ro{background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600;text-align:center;padding:6px}
+.au-tb td,.au-tb th{white-space:nowrap}
+.au-tb select{font-size:12px;padding:4px 6px}
+.au-prov{background:#ECFDF5;border:1px dashed var(--g);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+.au-prov code{font-size:16px;font-weight:700;letter-spacing:1px;background:#fff;padding:2px 8px;border-radius:6px}
+</style>
+<style>
+/* ══ STORYTELLING DO PAINEL (cores e logos Unimed preservados) ══ */
+.st-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:-6px 0 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);border-left:5px solid var(--g)}
+.st-card.warn{border-left-color:var(--warn)}.st-card.bad{border-left-color:var(--err)}
+.st-kick{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);display:flex;align-items:center;gap:8px}
+.st-kick .pill{font-size:10px;letter-spacing:.04em;border-radius:20px;padding:2px 9px;background:var(--gl);color:var(--g)}
+.st-card.warn .pill{background:#FEF3C7;color:#92400E}.st-card.bad .pill{background:#FEE2E2;color:#991B1B}
+.st-head{font-size:19px;font-weight:700;color:var(--txt);line-height:1.35;margin:6px 0 4px}
+.st-head em{font-style:normal;color:var(--g)}.st-card.bad .st-head em.r,.st-head em.r{color:var(--err)}
+.st-sub{font-size:13px;color:var(--txt2);line-height:1.55}
+.st-prog{display:flex;gap:18px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
+.st-bar{flex:1;min-width:220px;height:10px;background:#EEF2F0;border-radius:6px;position:relative;overflow:hidden}
+.st-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--g);border-radius:6px}
+.st-bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--txt)}
+.st-leg{font-size:11px;color:var(--txt3);display:flex;gap:14px;flex-wrap:wrap}
+.st-leg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--g)}
+.st-leg span.t:before{background:var(--txt);width:2px}
+.st-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.st-act{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;background:#FAFBFC;transition:.15s;text-align:left;font:inherit}
+.st-act:hover{border-color:var(--g);background:var(--gl)}
+.st-act .ic{font-size:18px;line-height:1}.st-act b{display:block;font-size:12.5px;color:var(--txt)}.st-act small{display:block;font-size:11.5px;color:var(--txt2);margin-top:2px;line-height:1.4}
+.st-act.bad{border-left:3px solid var(--err)}.st-act.warn{border-left:3px solid var(--warn)}.st-act.good{border-left:3px solid var(--g)}
+.st-ok{font-size:12.5px;color:var(--g);font-weight:600;margin-top:12px}
+.dash-grid .kpi-card{min-width:0}
+@media(min-width:1150px){.dash-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.st-sec{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--txt3);margin:4px 0 10px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -401,6 +525,7 @@ tbody tr:hover td{background:#F9FAFB}
   <button class="nav-sub" data-pg="orcamentos" data-sub="pend" onclick="navSub('orcamentos','pend')" title="Orçamentos em cotação"><span class="ns-ic">🕒</span><span class="ns-lbl">Em cotação</span><span class="ns-cnt" id="nav-cnt-pend">0</span></button>
   <button class="nav-sub" data-pg="orcamentos" data-sub="aprov" onclick="navSub('orcamentos','aprov')" title="Aprovados — obra em execução"><span class="ns-ic">✅</span><span class="ns-lbl">Aprovados</span><span class="ns-cnt" id="nav-cnt-aprov">0</span></button>
   <button class="nav-sub" data-pg="orcamentos" data-sub="exec" onclick="navSub('orcamentos','exec')" title="Executados — obra concluída"><span class="ns-ic">🏁</span><span class="ns-lbl">Executados</span><span class="ns-cnt" id="nav-cnt-exec">0</span></button>
+  <button class="nav-item" data-pg="notas" onclick="navMenu('notas')"><span class="ni">🧾</span><span>Notas e saldos</span></button>
   <button class="nav-item" data-pg="estatisticas" onclick="navMenu('estatisticas')"><span class="ni">📈</span><span>Estatísticas</span></button>
 
   <div class="nav-label units">Unidades</div>
@@ -637,6 +762,54 @@ tbody tr:hover td{background:#F9FAFB}
 
       <!-- Lista por obra → segmento -->
       <div id="orc-obras-lista"></div>
+    </div>
+
+    <!-- ── NOTAS E SALDOS (complemento) ─────────────────────── -->
+    <div id="pg-notas" class="pg">
+      <div class="unit-header">
+        <div>
+          <div class="uh-name" id="uh-name-notas">Matriz</div>
+          <div class="uh-sub">Notas emitidas e aditivos — abatimento do valor contratado por prestador</div>
+        </div>
+        <div class="uh-stat">
+          <div class="uh-stat-v" id="nf-uh-saldo">–</div>
+          <div class="uh-stat-l">saldo a faturar na unidade</div>
+        </div>
+      </div>
+
+      <div class="card" id="nf-form-card">
+        <div class="sec-t"><span style="font-size:13px;font-weight:700;color:var(--txt)" id="nf-form-tit">Lançar nota fiscal</span><span id="nf-sync-lbl"></span></div>
+        <div class="nf-tipo">
+          <button id="nf-t-nota" class="on" onclick="NF.setTipo('nota')">🧾 Nota fiscal (abate)</button>
+          <button id="nf-t-aditivo" onclick="NF.setTipo('aditivo')">➕ Aditivo de contrato</button>
+        </div>
+        <div class="form-g3">
+          <div class="fld"><label>Obra *</label><select id="nf-obra" onchange="NF.onObra()"></select></div>
+          <div class="fld"><label>Prestador *</label><select id="nf-prest" onchange="NF.onPrest()"></select>
+            <input type="text" id="nf-prest-novo" placeholder="Nome do prestador" style="display:none;margin-top:6px" oninput="NF.preview()"></div>
+          <div class="fld"><label id="nf-num-lbl">Nº da nota *</label><input type="text" id="nf-num" placeholder="Ex: 1234"></div>
+          <div class="fld"><label>Data de emissão *</label><input type="date" id="nf-data"></div>
+          <div class="fld"><label>Valor (R$) *</label><input type="text" inputmode="decimal" id="nf-val" placeholder="0,00" oninput="NF.preview()">
+            <div class="fld-hint" id="nf-val-hint">Valor bruto da nota — é abatido do saldo do prestador</div></div>
+          <div class="fld"><label>Descrição / medição</label><input type="text" id="nf-desc" placeholder="Ex: 1ª medição, sinal, parcela 2/3"></div>
+          <div class="fld form-full"><label>Observação</label><input type="text" id="nf-obs" placeholder="Retenções, chave de acesso, link do PDF..."></div>
+        </div>
+        <div class="nf-prev" id="nf-prev"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-g" id="nf-btn" onclick="NF.salvar()">✅ Lançar nota</button>
+          <button class="btn-s" onclick="NF.limpar()">🗑 Limpar</button>
+        </div>
+      </div>
+
+      <div class="nf-bar">
+        <button class="btn-sm-g" style="padding:6px 13px;font-size:12px" onclick="NFI.abrir()">📥 Importar relatório</button>
+        <button class="dash-filtro-btn" id="nf-f-fin" onclick="NF.togFin()">🏁 Incluir finalizadas</button>
+        <button class="dash-filtro-btn" onclick="NF.csv()">⬇ CSV lançamentos</button>
+        <button class="dash-filtro-btn" onclick="NF.backup()">💾 Backup</button>
+        <label class="dash-filtro-btn" style="cursor:pointer">📂 Restaurar<input type="file" accept=".json" style="display:none" onchange="NF.restaurar(this)"></label>
+        <input type="search" class="orc-busca" id="nf-busca" placeholder="🔎 Buscar prestador, nº da nota..." oninput="NF.render()">
+      </div>
+      <div id="nf-resumo"></div>
     </div>
 
   </div><!-- /content -->
@@ -991,7 +1164,7 @@ function sanitizarObras(obrasRaw){
 function carregarDoSheets(cb){
   if(!SCRIPT_URL){ if(cb) cb(false); return; }
   if(Date.now() < _syncPausadoAte){ if(cb) cb(false); return; }
-  if(_filaReenvio.length > 0){ if(cb) cb(false); return; } // aguarda fila esvaziar
+  if(_filaReenvio.length > 0){ _carregarAdiado = true; if(cb) cb(false); return; } // aguarda fila esvaziar (recarrega logo que esvaziar)
   setSyncStatus('⏳ Sincronizando...');
   gsFetch(SCRIPT_URL, {tipo:'carregar', ts:Date.now()}, function(err, data){
     if(err || !data){
@@ -1000,6 +1173,7 @@ function carregarDoSheets(cb){
       return;
     }
     if(Date.now() < _syncPausadoAte){ if(cb) cb(false); return; }
+    if(data && data.versao) _srvVersao = +data.versao;
     if(data && data.obras){
       // MERGE: preserva dados locais (prestadores, ocorrências) que podem não ter ido ao Sheets ainda
       mergeEstadoRemoto(sanitizarObras(data.obras), sanitizarOrcs(data.orcs || {}));
@@ -1028,97 +1202,64 @@ function _mesmoPrest(a, b){
   var sa = String(a.servico||'').trim(), sb = String(b.servico||'').trim();
   return sa === sb || !sa || !sb;
 }
-function mergeEstadoRemoto(obrasRemote, orcsRemote){
-  // OBRAS: para cada unidade remota, faz merge campo a campo
-  Object.keys(obrasRemote).forEach(function(u){
-    if(!state.obras[u]) state.obras[u] = [];
-    var remotas = obrasRemote[u]||[];
-    // Remove duplicatas locais por ID antes do merge
-    var idsVistos = {};
-    state.obras[u] = state.obras[u].filter(function(o){
-      var key = String(o.id);
-      if(idsVistos[key]) return false;
-      idsVistos[key] = true;
-      return true;
-    });
-    remotas.forEach(function(obraRemota){
-      // Busca por ID primeiro (mais confiável), depois por nome como fallback
-      var local = state.obras[u].find(function(o){ return String(o.id)===String(obraRemota.id); });
-      if(!local) local = state.obras[u].find(function(o){ return o.nome===obraRemota.nome && (!o.id || !obraRemota.id); });
-      if(local){
-        // Preserva campos locais críticos: prestadores, ocorrências (podem ter dado local mais recente)
-        var prestLocal = local.prestadores||[];
-        var ocLocal    = local.ocorrencias||[];
-        // Atualiza campos vindos do servidor (status, pct, atividade, etc)
-        Object.assign(local, obraRemota);
-        // Se o servidor não retornou prestadores (array vazio), preserva os locais
-        if(!(obraRemota.prestadores&&obraRemota.prestadores.length) && prestLocal.length){
-          local.prestadores = prestLocal;
-        } else if(obraRemota.prestadores&&obraRemota.prestadores.length){
-          // Merge de prestadores: servidor é base, mas preserva campos locais mais recentes
-          var merged = obraRemota.prestadores.map(function(pr){
-            var localPr = prestLocal.find(function(pl){ return _mesmoPrest(pl, pr); });
-            if(!localPr) return pr;
-            // Preserva atividade local se servidor ainda não tem
-            if(localPr.atividade && !pr.atividade) pr.atividade = localPr.atividade;
-            // Preserva ocorrências locais se tiver mais que o servidor
-            if((localPr.ocorrencias||[]).length > (pr.ocorrencias||[]).length)
-              pr.ocorrencias = localPr.ocorrencias;
-            // Preserva pct local se for maior (evita regressão)
-            if((localPr.pct||0) > (pr.pct||0)) pr.pct = localPr.pct;
-            return pr;
-          });
-          // Adiciona prestadores locais que o servidor ainda não conhece
-          prestLocal.forEach(function(pl){
-            var existe = merged.find(function(pr){ return _mesmoPrest(pr, pl); });
-            if(!existe) merged.push(pl);
-          });
-          local.prestadores = merged;
-        }
-        // Preserva ocorrências locais que ainda não foram ao Sheets
-        if(ocLocal.length > (local.ocorrencias||[]).length){
-          local.ocorrencias = ocLocal;
-        }
-      } else {
-        // Nova obra que veio do servidor
-        obraRemota.prestadores = obraRemota.prestadores||[];
-        obraRemota.ocorrencias = obraRemota.ocorrencias||[];
-        state.obras[u].push(obraRemota);
-      }
-    });
+// ── MERGE v5: o servidor é a fonte da verdade, EXCETO registros com
+// alteração local ainda pendente de envio (_sujoAte). Assim:
+// • correções de % para baixo, "reabrir" orçamento etc. feitos por
+//   outra pessoa passam a valer (antes o "maior"/"aprovado" local vencia);
+// • obras/orçamentos/prestadores excluídos por outro usuário somem
+//   também para quem está com a página aberta.
+function _mergePrest(loc, rem){
+  loc = loc||[]; rem = rem||[];
+  var res = rem.map(function(r){
+    var l = loc.find(function(p){ return _mesmoPrest(p, r); });
+    return (l && _sujo(l)) ? l : r;
   });
-  // Adiciona unidades que existem no servidor mas não localmente
-  Object.keys(obrasRemote).forEach(function(u){
-    if(!state.obras[u]) state.obras[u] = obrasRemote[u]||[];
+  loc.forEach(function(l){ if(_sujo(l) && !res.find(function(p){ return _mesmoPrest(p, l); })) res.push(l); });
+  return res;
+}
+function mergeEstadoRemoto(obrasRemote, orcsRemote){
+  var unidades = {};
+  Object.keys(state.obras).concat(Object.keys(obrasRemote)).forEach(function(u){ unidades[u] = 1; });
+  Object.keys(unidades).forEach(function(u){
+    var locais = state.obras[u]||[], remotas = obrasRemote[u]||[], vistos = {};
+    var res = remotas.map(function(r){
+      var l = locais.find(function(o){ return String(o.id)===String(r.id); }) ||
+              locais.find(function(o){ return o.nome===r.nome && !vistos[String(o.id)] && String(o.id).indexOf('|')>=0; });
+      if(!l){ r.prestadores = r.prestadores||[]; r.ocorrencias = r.ocorrencias||[]; return r; }
+      vistos[String(l.id)] = 1;
+      var prest = _mergePrest(l.prestadores, r.prestadores);
+      if(_sujo(l)){ l.prestadores = prest; return l; }
+      var ocLocal = l.ocorrencias||[];
+      Object.keys(l).forEach(function(k){ if(!(k in r) && k.charAt(0)!=='_') r[k] = l[k]; }); // campos só locais (ex.: dataCad)
+      Object.assign(l, r);
+      l.prestadores = prest;
+      // Apps Script antigo (< v5) não grava ocorrências gerais da obra
+      if(!(r.ocorrencias||[]).length && ocLocal.length && (_srvVersao||0) < 5) l.ocorrencias = ocLocal;
+      return l;
+    });
+    locais.forEach(function(l){ if(!vistos[String(l.id)] && _sujo(l)) res.push(l); });
+    state.obras[u] = res;
   });
 
-  // ORÇAMENTOS: substitui normalmente (são sincronizados com ID único)
-  // mas preserva orçamentos locais recentes (com id numérico alto = criados localmente)
-  // e preserva o estado 'aprovado' local caso o servidor ainda não tenha sincronizado
-  Object.keys(orcsRemote).forEach(function(u){
-    var localOrcs = state.orcs[u]||[];
-    var remotosIds = (orcsRemote[u]||[]).map(function(o){ return String(o.id); });
-    var soLocal = localOrcs.filter(function(o){
-      return !remotosIds.includes(String(o.id));
+  var unOrc = {};
+  Object.keys(state.orcs).concat(Object.keys(orcsRemote)).forEach(function(u){ unOrc[u] = 1; });
+  Object.keys(unOrc).forEach(function(u){
+    var locais = state.orcs[u]||[], vistos = {};
+    var res = (orcsRemote[u]||[]).map(function(r){
+      var l = locais.find(function(o){ return String(o.id)===String(r.id); });
+      if(!l) return r;
+      vistos[String(l.id)] = 1;
+      if(_sujo(l)) return l;
+      if(!r.aprovadoEm && l.aprovadoEm && r.aprovado) r.aprovadoEm = l.aprovadoEm;
+      if(!r.aprovadoData && l.aprovadoData && r.aprovado) r.aprovadoData = l.aprovadoData;
+      return r;
     });
-    // Merge: para cada orçamento remoto, preserva 'aprovado=true' local se o servidor ainda não atualizou
-    var mergedOrcs = (orcsRemote[u]||[]).map(function(oRemoto){
-      var oLocal = localOrcs.find(function(ol){ return String(ol.id) === String(oRemoto.id); });
-      if(oLocal && oLocal.aprovado && !oRemoto.aprovado){
-        // Local já foi aprovado mas servidor ainda não sincronizou: preserva aprovado
-        oRemoto.aprovado = true;
-      }
-      // Preserva data de aprovação local (usada para separar a aba Aprovados)
-      if(oLocal && oRemoto.aprovado){
-        if(!oRemoto.aprovadoEm && oLocal.aprovadoEm) oRemoto.aprovadoEm = oLocal.aprovadoEm;
-        if(!oRemoto.aprovadoData && oLocal.aprovadoData) oRemoto.aprovadoData = oLocal.aprovadoData;
-      }
-      return oRemoto;
+    locais.forEach(function(l){ if(!vistos[String(l.id)] && _sujo(l)) res.push(l); });
+    // Vincula orçamentos antigos (sem obraId) à obra pelo nome
+    res.forEach(function(q){
+      if(!q.obraId){ var ob = (state.obras[u]||[]).find(function(o){ return o.nome===q.obra; }); if(ob) q.obraId = String(ob.id); }
     });
-    state.orcs[u] = mergedOrcs.concat(soLocal);
-  });
-  Object.keys(state.orcs).forEach(function(u){
-    if(!orcsRemote[u]) return; // mantém locais se unidade não veio do servidor
+    state.orcs[u] = res;
   });
 }
 
@@ -1414,7 +1555,7 @@ function renderDashboard(){
     <div class="ct-grid">
       <div class="ct-item"><div class="ct-item-lbl">Contratos de obra</div><div class="ct-item-val">${fmtValCompact(custoContrato)}</div></div>
       <div class="ct-item"><div class="ct-item-lbl">Prestadores</div><div class="ct-item-val">${fmtValCompact(custoPrest)}</div></div>
-      <div class="ct-item"><div class="ct-item-lbl">Obras ativas</div><div class="ct-item-val">${totalObras}</div></div>
+      <div class="ct-item"><div class="ct-item-lbl">Obras ativas</div><div class="ct-item-val">${obrasUnit.filter(function(o){ return !_obraFinalizada(o); }).length} <small style="font-size:12px;opacity:.75">de ${totalObras}</small></div></div>
     </div>
   </div>`;
 
@@ -1500,8 +1641,8 @@ function renderDashboard(){
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
             <span style="font-size:16px;width:24px">${medal||'#'+(idx+1)}</span>
             <div style="flex:1">
-              <div style="font-size:13px;font-weight:600;color:var(--txt)">${o.nome}</div>
-              <div style="font-size:11px;color:var(--txt3)">${o.tipo} · <span class="bdg ${badgeCls(o.status)}">${o.status}</span></div>
+              <div style="font-size:13px;font-weight:600;color:var(--txt)">${escH(o.nome)}</div>
+              <div style="font-size:11px;color:var(--txt3)">${escH(o.tipo)} · <span class="bdg ${badgeCls(o.status)}">${o.status}</span></div>
             </div>
             <div style="font-size:18px;font-weight:700;color:${cor}">${pct}%</div>
           </div>
@@ -1536,9 +1677,9 @@ function renderDashboard(){
         html += `<div class="dash-obra-card" onclick="setDashFiltro('obra:${p.obraNome.replace(/'/g,"\\'")}')">
           <div class="dash-obra-top">
             <div>
-              <div class="dash-obra-nome">${p.nome}</div>
+              <div class="dash-obra-nome">${escH(p.nome)}</div>
               <div class="dash-obra-unit">${p.servico||'—'} · Obra: ${p.obraNome}</div>
-              ${p.atividade?`<div style="font-size:11px;color:var(--g);margin-top:4px;font-weight:600">▶ ${p.atividade}</div>`:''}
+              ${p.atividade?`<div style="font-size:11px;color:var(--g);margin-top:4px;font-weight:600">▶ ${escH(p.atividade)}</div>`:''}
             </div>
             <div style="text-align:right;flex-shrink:0">
               <div class="dash-obra-pct-big">${pct}%</div>
@@ -1606,9 +1747,9 @@ function renderDashboard(){
             return `<div style="background:var(--bg);border-radius:9px;padding:10px 14px;margin-bottom:8px">
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <div>
-                  <div style="font-size:13px;font-weight:600;color:var(--txt)">${p.nome}</div>
+                  <div style="font-size:13px;font-weight:600;color:var(--txt)">${escH(p.nome)}</div>
                   <div style="font-size:11px;color:var(--txt3)">${p.servico||'—'} ${p.valor?'· '+fmtVal(p.valor):''}</div>
-                  ${p.atividade?`<div style="font-size:11px;color:var(--g);font-weight:600;margin-top:2px">▶ ${p.atividade}</div>`:''}
+                  ${p.atividade?`<div style="font-size:11px;color:var(--g);font-weight:600;margin-top:2px">▶ ${escH(p.atividade)}</div>`:''}
                 </div>
                 <div style="font-size:16px;font-weight:700;color:var(--g)">${pct}%</div>
               </div>
@@ -1677,8 +1818,8 @@ function renderDashboard(){
       html += `<div class="dash-obra-card" onclick="setDashFiltro('obra:${o.nome.replace(/'/g,"\\'")}')">
         <div class="dash-obra-top">
           <div>
-            <div class="dash-obra-nome">${o.nome}</div>
-            <div class="dash-obra-unit">${o.tipo} · Resp: ${o.responsavel}</div>
+            <div class="dash-obra-nome">${escH(o.nome)}</div>
+            <div class="dash-obra-unit">${escH(o.tipo)} · Resp: ${escH(o.responsavel)}</div>
             <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
               <span class="bdg ${badgeCls(o.status)}">${o.status}</span>
               <span class="bdg ${prioCls(o.prioridade)}">${o.prioridade}</span>
@@ -1690,7 +1831,7 @@ function renderDashboard(){
           </div>
         </div>
         <div class="pbar-lg"><div class="pfill-lg" style="width:${pctObra(o)}%;background:${pctObra(o)>=75?'var(--g)':pctObra(o)>=40?'var(--warn)':'var(--info)'}"></div></div>
-        ${o.atividade ? `<div style="font-size:11px;color:var(--g);margin-top:8px;font-weight:600">▶ ${o.atividade}</div>` : ''}
+        ${o.atividade ? `<div style="font-size:11px;color:var(--g);margin-top:8px;font-weight:600">▶ ${escH(o.atividade)}</div>` : ''}
         ${pctMedPrest!==null ? `<div style="font-size:11px;color:var(--txt3);margin-top:4px">👷 Prog. médio prestadores: <strong style="color:var(--txt2)">${pctMedPrest}%</strong></div>` : ''}
         <div class="dash-custo-box">
           <div style="font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">💰 Custo total da obra</div>
@@ -1714,7 +1855,7 @@ function renderDashboard(){
           ${sorted.map(function(o){
             var c = custoTotalObra(o); var w = Math.round(c.total/maxCusto*100)||1;
             return `<div class="bar-row" onclick="setDashFiltro('obra:${o.nome.replace(/'/g,"\\'")}')">
-              <div class="bar-label" title="${o.nome}">${o.nome}</div>
+              <div class="bar-label" title="${escH(o.nome)}">${escH(o.nome)}</div>
               <div class="bar-track"><div class="bar-fill" style="width:${w}%">${fmtValCompact(c.total)}</div></div>
             </div>`;
           }).join('')}
@@ -1760,7 +1901,7 @@ function renderPrestadoresTemp(){
   lista.innerHTML = prestadoresTemp.map(function(p){
     var vf = p.valor ? 'R$ '+p.valor.toLocaleString('pt-BR') : '—';
     return `<div class="prest-row">
-      <div><div class="prest-nome">${p.nome}</div><div class="prest-info">${p.doc||'—'}</div></div>
+      <div><div class="prest-nome">${escH(p.nome)}</div><div class="prest-info">${escH(p.doc||'—')}</div></div>
       <div><div class="prest-nome">${p.servico||'—'}</div><div class="prest-info">${p.contato||'—'}</div></div>
       <div><div class="prest-nome">${vf}</div><div class="prest-info">RT: ${p.rt||'—'}</div></div>
       <button class="btn-danger" style="padding:5px 8px;font-size:11px" onclick="removerPrestTemp(${p.id})">✕</button>
@@ -1834,8 +1975,8 @@ function renderObras(){
       <div class="obra-card" onclick="toggleObra('det-${o.id}',this)" id="card-${o.id}">
         <div class="obra-num">#${String(i+1).padStart(3,'0')}</div>
         <div>
-          <div class="obra-name">${o.nome}</div>
-          <div class="obra-meta">${o.tipo} · ${o.responsavel} · Início: ${fmtData(o.inicio)} · ${nprest} prestador(es)</div>
+          <div class="obra-name">${escH(o.nome)}</div>
+          <div class="obra-meta">${escH(o.tipo)} · ${escH(o.responsavel)} · Início: ${fmtData(o.inicio)} · ${nprest} prestador(es)</div>
         </div>
         <div><span class="bdg ${prioCls(o.prioridade)}">${o.prioridade}</span></div>
         <div class="obra-val">${fmtVal(custo.total)}</div>
@@ -1855,12 +1996,12 @@ function renderObras(){
           ${custo.orcamentos?`<div class="dash-custo-row"><span class="dash-custo-lbl">Orç. aprovados</span><span class="dash-custo-val">${fmtVal(custo.orcamentos)}</span></div>`:''}
           <div class="dash-custo-row-total"><span>Total</span><span>${fmtVal(custo.total)}</span></div>
         </div>` : ''}
-        <div style="font-size:12px;color:var(--txt2);margin-bottom:14px;line-height:1.6"><strong style="color:var(--txt3);font-size:10px;text-transform:uppercase;display:block;margin-bottom:4px">Descrição</strong>${o.descricao}</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:14px;line-height:1.6"><strong style="color:var(--txt3);font-size:10px;text-transform:uppercase;display:block;margin-bottom:4px">Descrição</strong>${escH(o.descricao)}</div>
         ${(o.prestadores||[]).length ? `<div style="margin-bottom:14px"><strong style="color:var(--txt3);font-size:10px;text-transform:uppercase;display:block;margin-bottom:6px">Prestadores (${o.prestadores.length})</strong>
           ${o.prestadores.map(function(p,pi){
             return `<div style="font-size:12px;padding:8px 10px;background:var(--bg);border-radius:7px;margin-bottom:5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <div style="flex:1;min-width:0">
-                <strong>${p.nome}</strong>
+                <strong>${escH(p.nome)}</strong>
                 <span style="color:var(--txt3);margin-left:6px">${p.servico||''}</span>
                 ${p.valor?'<span style="color:var(--g);font-weight:600;margin-left:6px">'+fmtVal(p.valor)+'</span>':''}
                 <span class="bdg bdg-b" style="font-size:10px;margin-left:6px">${p.pct||0}% feito</span>
@@ -1872,7 +2013,7 @@ function renderObras(){
             </div>`;
           }).join('')}
         </div>` : ''}
-        ${o.atividade ? `<div class="ativ-box" style="margin-bottom:10px"><strong>Atividade em andamento</strong><span>${o.atividade}</span></div>` : ''}
+        ${o.atividade ? `<div class="ativ-box" style="margin-bottom:10px"><strong>Atividade em andamento</strong><span>${escH(o.atividade)}</span></div>` : ''}
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn-sm-g" onclick="abrirModalEditarObra('${o.id}', event)">📝 Editar obra</button>
           <button class="btn-sm-g" onclick="abrirModal('${o.id}', event)">📊 Editar andamento</button>
@@ -1950,7 +2091,7 @@ function salvarEdicaoObra(){
     obra.ocorrencias.push(dataFmt+'|'+tipo+'|'+desc);
   }
   saveLocal();
-  enviarSheets({tipo:'atualizacao',id:modalObraId,unidade:state.unit,pct:obra.pct,status:obra.status,atividade:obra.atividade});
+  enviarSheets({tipo:'atualizacao',id:modalObraId,unidade:state.unit,pct:obra.pct,status:obra.status,atividade:obra.atividade,ocorrencias:JSON.stringify(obra.ocorrencias||[])});
   mostrarNotify('n-ok','ok');
   fecharModal();
   renderPage();
@@ -2008,9 +2149,9 @@ function renderAcompanhamento(){
     return `<div class="acomp-card">
       <div class="acomp-header" onclick="toggleAcomp('ac-${o.id}')">
         <div>
-          <div style="font-size:14px;font-weight:700;color:var(--txt)">${o.nome}</div>
-          <div style="font-size:11px;color:var(--txt3);margin-top:3px">${o.tipo} · ${o.responsavel}</div>
-          ${o.atividade ? `<div style="font-size:11px;color:var(--g);margin-top:3px;font-weight:600">▶ ${o.atividade}</div>` : ''}
+          <div style="font-size:14px;font-weight:700;color:var(--txt)">${escH(o.nome)}</div>
+          <div style="font-size:11px;color:var(--txt3);margin-top:3px">${escH(o.tipo)} · ${escH(o.responsavel)}</div>
+          ${o.atividade ? `<div style="font-size:11px;color:var(--g);margin-top:3px;font-weight:600">▶ ${escH(o.atividade)}</div>` : ''}
         </div>
         <div style="text-align:center;min-width:80px">
           <div style="font-size:20px;font-weight:700;color:var(--g)">${pctObra(o)}%</div>
@@ -2054,7 +2195,7 @@ function renderAcompanhamento(){
             return `<div class="prest-acomp-card">
               <div class="prest-acomp-header" onclick="togglePrestUpdate('pu-${o.id}-${pi}',this)">
                 <div>
-                  <div class="prest-acomp-name">${p.nome}</div>
+                  <div class="prest-acomp-name">${escH(p.nome)}</div>
                   <div class="prest-acomp-serv">${p.servico||'—'} ${p.valor?'· '+fmtVal(p.valor):''}</div>
                   <div class="pbar" style="margin-top:6px;width:160px"><div class="pfill" style="width:${p.pct||0}%"></div></div>
                 </div>
@@ -2278,7 +2419,7 @@ function excluirPrestador(obraId, prestIdx){
     prestServico: prest.servico || ''
   });
   // Envia obra atualizada (sem o prestador)
-  enviarSheets(Object.assign({tipo:'obra', unidade:state.unit}, obra));
+  enviarSheets(obraParaSheets(obra));
   renderAcompanhamento();
   mostrarNotify('n-ok','ok');
 }
@@ -2427,6 +2568,7 @@ function salvarModalEditarObra(){
 
   pausarSync(15000);
   saveLocal();
+  if(nomeAntigo !== nome) enviarSheets({tipo:'renomear_obra', id:String(obra.id), unidade:state.unit, nomeAntigo:nomeAntigo, nome:nome});
   enviarSheets(obraParaSheets(obra));
   fecharModalEditarObra();
   renderObras();
@@ -3366,7 +3508,7 @@ function limparOrc(){
 // ── SELECTS DINÂMICOS ─────────────────────────────────────────────
 function atualizarSelects(){
   var obras = state.obras[state.unit]||[];
-  var opts = '<option>Selecione uma obra...</option>'+obras.map(function(o){ return '<option>'+o.nome+'</option>'; }).join('');
+  var opts = '<option>Selecione uma obra...</option>'+obras.map(function(o){ return '<option>'+escH(o.nome)+'</option>'; }).join('');
   var el = document.getElementById('orc-obra'); if(el) el.innerHTML = opts;
 }
 
@@ -3406,58 +3548,161 @@ function salvarSheets(){
   if(!itens.length){ mostrarNotify('n-warn','warn'); return; }
   var count=0; itens.forEach(function(item){ enviarSheets(item, function(){ count++; if(count===itens.length){ document.getElementById('sync-st').textContent='🟢 Enviado · '+new Date().toLocaleTimeString('pt-BR'); mostrarNotify('n-ok','ok'); } }); });
 }
-// Fila de reenvio para falhas
-var _filaReenvio = [];
-var _enviando = false;
+// ══ FILA DE ENVIO v5 ═══════════════════════════════════════════
+// • Persistida no navegador: fechar a aba não perde alterações.
+// • Com o Apps Script v5: envia por POST e só considera salvo quando
+//   o servidor confirma {status:'ok'}. Sem limite de tamanho de URL.
+// • Com Apps Script antigo (v4): mantém o envio GET de antes.
+// • Falha de rede: tenta de novo indefinidamente (com espera crescente).
+//   Erro do servidor: 3 tentativas e o item vai para "Falhas" (não some).
+var FILA_KEY = 'unimed-obras-fila', FALHAS_KEY = 'unimed-obras-falhas';
+var _filaReenvio = [], _falhasEnvio = [];
+var _enviando = false, _srvVersao = null, _pingando = false, _carregarAdiado = false;
+try{ _filaReenvio = JSON.parse(localStorage.getItem(FILA_KEY)||'[]').map(function(d){ return {dados:d, cb:null, tentativas:0}; }); }catch(e){ _filaReenvio = []; }
+try{ _falhasEnvio = JSON.parse(localStorage.getItem(FALHAS_KEY)||'[]'); }catch(e){ _falhasEnvio = []; }
+
+function _salvarFila(){
+  try{
+    localStorage.setItem(FILA_KEY, JSON.stringify(_filaReenvio.map(function(i){ return i.dados; })));
+    localStorage.setItem(FALHAS_KEY, JSON.stringify(_falhasEnvio));
+  }catch(e){}
+}
+function _statusFila(){
+  var el = document.getElementById('sync-st'); if(!el) return;
+  if(!el._ligado){ el._ligado = true; el.style.cursor = 'pointer'; el.addEventListener('click', _verFalhas); }
+  if(_falhasEnvio.length) el.textContent = '⚠️ '+_falhasEnvio.length+' alteração(ões) com falha — clique aqui';
+  else if(_filaReenvio.length) el.textContent = '⏳ Enviando '+_filaReenvio.length+' alteração(ões)...';
+}
+function _verFalhas(){
+  if(!_falhasEnvio.length){ if(_filaReenvio.length) alert(_filaReenvio.length+' alteração(ões) aguardando envio. Elas são enviadas sozinhas quando a conexão voltar — pode fechar a página sem perder.'); return; }
+  var txt = _falhasEnvio.slice(0,12).map(function(f){ var d=f.dados; return '• '+d.tipo+' — '+(d.nome||d.empresa||d.obra||d.prestNome||d.id||'')+(f.msg?' ('+f.msg+')':''); }).join('\n');
+  if(confirm('O servidor recusou '+_falhasEnvio.length+' alteração(ões):\n\n'+txt+'\n\nOK = tentar enviar de novo\nCancelar = escolher descartar')){
+    _falhasEnvio.forEach(function(f){ _filaReenvio.push({dados:f.dados, cb:null, tentativas:0}); });
+    _falhasEnvio = []; _salvarFila(); if(!_enviando) _processarFila();
+  } else if(confirm('Descartar definitivamente essas '+_falhasEnvio.length+' alteração(ões)?')){
+    _falhasEnvio = []; _salvarFila(); setSyncStatus('🟢 Falhas descartadas');
+  }
+}
+function _obraPor(un, id, nome){
+  var l = state.obras[un]||[], o = null;
+  if(id) o = l.find(function(x){ return String(x.id)===String(id); });
+  if(!o && nome) o = l.find(function(x){ return x.nome===nome; });
+  return o;
+}
+// Marca o registro local como "alteração pendente" — a sincronização
+// não sobrescreve com o dado antigo do servidor enquanto ela não chega.
+function _marcarSujo(d){
+  var t = Date.now()+120000;
+  if(d.tipo==='obra' || d.tipo==='atualizacao' || d.tipo==='renomear_obra'){ var o = encontrarObra(d.id); if(o) o._sujoAte = t; }
+  else if(d.tipo==='prestador'){
+    var ob = _obraPor(d.unidade, d.obraId, d.obra);
+    if(ob) (ob.prestadores||[]).forEach(function(p){ if(_mesmoPrest(p, {nome:d.nome, servico:d.servico})) p._sujoAte = t; });
+  }
+  else if(d.tipo==='orcamento'){ (state.orcs[d.unidade]||[]).forEach(function(q){ if(String(q.id)===String(d.id)) q._sujoAte = t; }); }
+}
+function _limparSujos(){
+  Object.keys(state.obras).forEach(function(u){ (state.obras[u]||[]).forEach(function(o){ o._sujoAte = 0; (o.prestadores||[]).forEach(function(p){ p._sujoAte = 0; }); }); });
+  Object.keys(state.orcs).forEach(function(u){ (state.orcs[u]||[]).forEach(function(q){ q._sujoAte = 0; }); });
+}
+function _sujo(x){ return !!(x && x._sujoAte && x._sujoAte > Date.now()); }
 
 function enviarSheets(dados, cb){
   if(!SCRIPT_URL) return;
-  // Sanitiza arquivos antes de enviar — sempre string, nunca array ou objeto
+  if(window.AUTH && !AUTH.pode('assistente')){ mostrarNotify('n-warn','warn','🔒 Seu perfil é somente leitura — a alteração não foi salva.'); _limparSujos(); setTimeout(function(){ _syncPausadoAte = 0; carregarDoSheets(); }, 300); if(cb) cb(false); return; }
   var d = Object.assign({}, dados);
+  Object.keys(d).forEach(function(k){ if(k.charAt(0)==='_') delete d[k]; });   // campos internos
   if(d.tipo === 'orcamento'){
-    // Normaliza arquivosLinks para string "nome: url"
     if(Array.isArray(d.arquivosLinks) && d.arquivosLinks.length){
       d.arquivos = d.arquivosLinks.map(function(l){ return l.nome+': '+l.url; }).join('\n');
     } else if(Array.isArray(d.arquivos)){
       d.arquivos = d.arquivos.join(',');
     }
-    delete d.arquivosLinks; // não envia array bruto
-    // Garante aprovado como string
+    delete d.arquivosLinks;
     d.aprovado = (d.aprovado===true || /^(true|sim|s)$/i.test(String(d.aprovado||''))) ? 'true' : 'false';
-    // Garante id como string
     if(d.id) d.id = String(d.id);
   }
+  // Vínculo por ID da obra (não só pelo nome)
+  if((d.tipo==='prestador' || d.tipo==='orcamento' || d.tipo==='excluir_prestador') && !d.obraId){
+    var ob = _obraPor(d.unidade, null, d.obra || d.obraNome);
+    if(ob) d.obraId = String(ob.id);
+  }
+  _marcarSujo(d);
   _filaReenvio.push({dados:d, cb:cb, tentativas:0});
+  _salvarFila(); _statusFila();
   if(!_enviando) _processarFila();
 }
 
-function _processarFila(){
-  if(!_filaReenvio.length){ _enviando = false; return; }
-  _enviando = true;
-  var item = _filaReenvio[0];
-  var params = Object.keys(item.dados).map(function(k){
-    var v = item.dados[k];
-    return encodeURIComponent(k)+'='+encodeURIComponent(typeof v==='object'?JSON.stringify(v):String(v===null||v===undefined?'':v));
-  }).join('&');
-  var url = SCRIPT_URL+(SCRIPT_URL.indexOf('?')>=0?'&':'?')+params;
-
-  fetch(url, {mode:'no-cors'})
-    .then(function(){
-      _filaReenvio.shift();
-      if(item.cb) item.cb(true);
-      setTimeout(_processarFila, 300);
-    })
-    .catch(function(){
-      item.tentativas = (item.tentativas||0)+1;
-      if(item.tentativas >= 3){
-        // Desiste após 3 tentativas — salva no localStorage para não perder
-        console.warn('Falha ao enviar ao Sheets após 3 tentativas:', item.dados.tipo);
-        _filaReenvio.shift();
-        if(item.cb) item.cb(false);
-      }
-      setTimeout(_processarFila, 2000 * item.tentativas);
-    });
+function _detectarVersao(cb){
+  if(_srvVersao!==null) return cb();
+  if(_pingando) return setTimeout(function(){ _detectarVersao(cb); }, 400);
+  _pingando = true;
+  gsFetch(SCRIPT_URL, {tipo:'ping', ts:Date.now()}, function(err, data){
+    _pingando = false;
+    if(!err && data) _srvVersao = +(data.versao||4);
+    cb();
+  });
 }
+
+function _processarFila(){
+  if(!_filaReenvio.length){
+    _enviando = false; _salvarFila(); _statusFila();
+    if(_carregarAdiado){ _carregarAdiado = false; setTimeout(function(){ _syncPausadoAte = 0; carregarDoSheets(); }, 800); }
+    return;
+  }
+  _enviando = true;
+  if(_srvVersao===null) return _detectarVersao(function(){ setTimeout(_processarFila, _srvVersao===null ? 5000 : 0); });
+  var item = _filaReenvio[0];
+  var params = {};
+  Object.keys(item.dados).forEach(function(k){
+    var v = item.dados[k];
+    params[k] = typeof v==='object' && v!==null ? JSON.stringify(v) : String(v===null||v===undefined?'':v);
+  });
+  function sucesso(){
+    _filaReenvio.shift(); _salvarFila(); _statusFila();
+    if(item.cb) item.cb(true);
+    setTimeout(_processarFila, 150);
+  }
+  function falhaRede(){
+    item.tentativas = (item.tentativas||0)+1;
+    setSyncStatus('🟠 Sem conexão — '+_filaReenvio.length+' alteração(ões) guardada(s), reenviando...');
+    setTimeout(_processarFila, Math.min(60000, 2000*Math.pow(2, item.tentativas-1)));
+  }
+  function falhaServidor(msg){
+    item.tentativas = (item.tentativas||0)+1;
+    if(item.tentativas < 3){ setTimeout(_processarFila, 3000*item.tentativas); return; }
+    console.warn('[Unimed Obras] Servidor recusou', item.dados, msg);
+    _falhasEnvio.push({dados:item.dados, msg:msg||'erro', em:new Date().toISOString()});
+    _filaReenvio.shift(); _salvarFila(); _statusFila();
+    if(item.cb) item.cb(false);
+    mostrarNotify('n-err','err','❌ O Sheets recusou uma alteração ('+(msg||'erro')+'). Clique no status de sincronização para reenviar.');
+    setTimeout(_processarFila, 300);
+  }
+  if(_srvVersao >= 5){
+    fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams(params)})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(data){
+        if(data && data.status==='ok') return sucesso();
+        if(data && data.codigo==='AUTH'){ // sessão expirou: guarda e reenvia após o login
+          _enviando = false; setSyncStatus('🔒 Entre novamente para enviar '+_filaReenvio.length+' alteração(ões)');
+          if(window.AUTH) AUTH.pedirLogin(); return;
+        }
+        if(data && data.codigo==='PERM'){ // perfil sem permissão: descarta e restaura o dado do servidor
+          _filaReenvio.shift(); _salvarFila(); _statusFila(); if(item.cb) item.cb(false);
+          mostrarNotify('n-err','err','🔒 '+(data.msg||'Seu perfil não permite esta ação.')+' A alteração foi desfeita.');
+          _limparSujos(); _carregarAdiado = true; setTimeout(_processarFila, 200); return;
+        }
+        falhaServidor(data && data.msg);
+      })
+      .catch(falhaRede);
+  } else {
+    var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
+    fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>=0?'&':'?')+qs, {mode:'no-cors'}).then(sucesso).catch(falhaRede);
+  }
+}
+window.addEventListener('beforeunload', function(e){ _salvarFila(); });
+// Retoma alterações guardadas (de sessão anterior ou após queda de conexão)
+setTimeout(function(){ _statusFila(); if(_filaReenvio.length && !_enviando) _processarFila(); }, 1200);
+setInterval(function(){ if(_filaReenvio.length && !_enviando) _processarFila(); }, 15000);
 
 // ── EXPORT CSV ────────────────────────────────────────────────────
 
@@ -3501,7 +3746,28 @@ var REL_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjQAAABsCAYAAAB9yS
 // ══ RELATÓRIOS (PDF interativo + CSV) ═════════════════════════
 var _rel = { escopo:'unidade', situacao:'todas', obras:null, secoes:{resumo:1,prazo:1,obras:1,prest:1,orc:1,ocor:1}, de:'', ate:'' };
 
-function _relUnidades(){ return _rel.escopo==='todas' ? Object.keys(Object.assign({}, state.obras, state.orcs)).sort() : [state.unit]; }
+var _REL_ORDEM = ['Matriz','Campo Novo Parecis','Sapezal','Barra do Bugres','Oncologia','CMU'];
+function _relTodasUnid(){
+  var extra = Object.keys(Object.assign({}, state.obras, state.orcs)).filter(function(u){ return _REL_ORDEM.indexOf(u)<0; }).sort();
+  return _REL_ORDEM.concat(extra);
+}
+function _relUnidades(){ var s = _rel.unids && _rel.unids.length ? _rel.unids : [state.unit]; return _relTodasUnid().filter(function(u){ return s.indexOf(u)>=0; }); }
+function _relMulti(){ return _relUnidades().length > 1; }
+function _relUnidTxt(){ var u = _relUnidades(), t = _relTodasUnid(); return u.length===t.length ? 'Todas as unidades' : (u.length===1 ? 'Unidade: '+u[0] : 'Unidades: '+u.join(', ')); }
+function relUnid(u){
+  var t = _relTodasUnid(), s = _relUnidades();
+  if(u==='__todas') s = s.length===t.length ? [state.unit] : t.slice();
+  else if(s.indexOf(u)>=0){ if(s.length>1) s = s.filter(function(x){ return x!==u; }); }
+  else s = s.concat([u]);
+  _rel.unids = s; _rel.obras = null; _relRender();
+}
+function _relChipsUnid(){
+  var t = _relTodasUnid(), s = _relUnidades(), todas = s.length===t.length;
+  var n = function(u){ return (state.obras[u]||[]).length; };
+  return '<div class="rel-seg rel-unids"><button class="'+(todas?'on':'')+'" onclick="relUnid(\'__todas\')">Todas as unidades</button>'+
+    t.map(function(u){ return '<button class="'+(!todas && s.indexOf(u)>=0?'on':'')+'" onclick="relUnid(\''+escH(u).replace(/'/g,"\\'")+'\')">'+escH(u)+' <small style="opacity:.7">('+n(u)+')</small></button>'; }).join('')+
+    '</div><div style="font-size:11px;color:var(--txt3);margin:-4px 0 8px">Clique em uma ou mais unidades para combinar; "Todas as unidades" alterna entre todas e a unidade atual.</div>';
+}
 function _relObrasBase(){
   var out = [];
   _relUnidades().forEach(function(u){ (state.obras[u]||[]).forEach(function(o){ out.push({u:u, o:o, k:u+'||'+o.nome}); }); });
@@ -3509,6 +3775,7 @@ function _relObrasBase(){
 }
 function abrirRelatorios(modo){
   _rel.modo = modo||'pdf';
+  _rel.unids = [state.unit]; _rel.obras = null;
   document.getElementById('modal-rel').style.display = 'flex';
   _relRender();
 }
@@ -3532,12 +3799,12 @@ function _relRender(){
   var seg = function(k, opts){ return '<div class="rel-seg">'+opts.map(function(o){ return '<button class="'+(_rel[k]===o[0]?'on':'')+'" onclick="setRel(\''+k+'\',\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div>'; };
   var secNomes = {resumo:'Resumo e indicadores', prazo:'Desempenho de prazo', obras:'Ficha das obras', prest:'Prestadores', orc:'Orçamentos', ocor:'Ocorrências'};
   document.getElementById('rel-corpo').innerHTML =
-    '<div class="rel-l">Abrangência</div>'+seg('escopo',[['unidade',escH(state.unit)],['todas','Todas as unidades']])+
+    '<div class="rel-l">Abrangência</div>'+_relChipsUnid()+
     '<div class="rel-l">Situação das obras</div>'+seg('situacao',[['todas','Todas'],['andamento','🚧 Em andamento'],['finalizadas','🏁 Finalizadas'],['atrasadas','⛔ Atrasadas']])+
     '<div class="rel-l">Início da obra entre</div><div style="display:flex;gap:8px;align-items:center"><input type="date" value="'+_rel.de+'" onchange="setRel(\'de\',this.value)"><span style="color:var(--txt3)">e</span><input type="date" value="'+_rel.ate+'" onchange="setRel(\'ate\',this.value)">'+((_rel.de||_rel.ate)?'<button class="btn-s" style="padding:5px 10px;font-size:11px" onclick="_rel.de=\'\';_rel.ate=\'\';_relRender()">limpar</button>':'')+'</div>'+
     '<div class="rel-l">Obras <span style="font-weight:500;text-transform:none;letter-spacing:0">('+sel+' de '+lista.length+' selecionada(s))</span> <a onclick="_relMarcar(true)">marcar todas</a> · <a onclick="_relMarcar(false)">desmarcar</a></div>'+
     '<div class="rel-obras">'+(lista.length ? lista.map(function(x){
-      return '<label><input type="checkbox" '+(_rel.obras[x.k]!==false?'checked':'')+' onchange="_rel.obras[\''+escH(x.k).replace(/'/g,'\\\'')+'\']=this.checked;_relRender()"> <span>'+escH((_rel.escopo==='todas'?x.u+' · ':'')+x.o.nome)+'</span><i class="bdg '+badgeCls(x.o.status)+'">'+escH(x.o.status||'—')+'</i></label>';
+      return '<label><input type="checkbox" '+(_rel.obras[x.k]!==false?'checked':'')+' onchange="_rel.obras[\''+escH(x.k).replace(/'/g,'\\\'')+'\']=this.checked;_relRender()"> <span>'+escH((_relMulti()?x.u+' · ':'')+x.o.nome)+'</span><i class="bdg '+badgeCls(x.o.status)+'">'+escH(x.o.status||'—')+'</i></label>';
     }).join('') : '<div style="color:var(--txt3);font-size:12px;padding:8px">Nenhuma obra com esses filtros.</div>')+'</div>'+
     '<div class="rel-l">Conteúdo do PDF</div><div class="rel-secs">'+Object.keys(secNomes).map(function(k){
       return '<label><input type="checkbox" '+(_rel.secoes[k]?'checked':'')+' onchange="_rel.secoes[\''+k+'\']=this.checked?1:0"> '+secNomes[k]+'</label>';
@@ -3549,7 +3816,7 @@ function _relRender(){
 function _relMarcar(v){ _relFiltrar().forEach(function(x){ _rel.obras[x.k] = v; }); _relRender(); }
 function _relSelecionadas(){ return _relFiltrar().filter(function(x){ return _rel.obras[x.k]!==false; }); }
 function _relFiltroTxt(){
-  var t = [_rel.escopo==='todas'?'Todas as unidades':'Unidade '+state.unit,
+  var t = [_relUnidTxt(),
     {todas:'todas as situações',andamento:'em andamento',finalizadas:'finalizadas',atrasadas:'atrasadas'}[_rel.situacao]];
   if(_rel.de||_rel.ate) t.push('início '+(_rel.de?fmtData(_rel.de):'…')+' a '+(_rel.ate?fmtData(_rel.ate):'…'));
   return t.join(' · ');
@@ -3596,7 +3863,7 @@ function exportCSV(){ abrirRelatorios('csv'); }
 function gerarRelatorioPDF(){ abrirRelatorios('pdf'); }
 function gerarRelatorioFiltrado(){
   var sel = _relSelecionadas(); if(!sel.length) return;
-  var S = _rel.secoes, multi = _rel.escopo==='todas', agora = new Date();
+  var S = _rel.secoes, multi = _relMulti(), agora = new Date();
   var hoje = agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   var nm = function(x){ return (multi?x.u+' · ':'')+x.o.nome; };
   // agregados
@@ -3618,7 +3885,7 @@ function gerarRelatorioFiltrado(){
   var bdgSt = function(st){ var m={'Em execução':'g','Concluída':'t','Paralisada':'r','Planejada':'n','Aguardando aprovação':'o','Em licitação':'i','Em cotação':'i'}; return '<span class="b b-'+(m[st]||'n')+'">'+escH(st||'—')+'</span>'; };
   var barra = function(v,cor){ return '<span class="bar"><i style="width:'+Math.max(0,Math.min(100,v))+'%;'+(cor?'background:'+cor:'')+'"></i></span>'; };
 
-  var h = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório de Obras — '+escH(multi?'Todas as unidades':state.unit)+' — '+agora.toLocaleDateString('pt-BR')+'</title><style>'+
+  var h = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório de Obras — '+escH(_relUnidTxt())+' — '+agora.toLocaleDateString('pt-BR')+'</title><style>'+
   '*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Segoe UI",Arial,sans-serif;color:#111827;font-size:12px;background:#F0F2F5}'+
   '.pg{max-width:1000px;margin:0 auto;background:#fff;padding:28px 32px 36px;min-height:100vh}'+
   '.cab{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:3px solid #00843D;padding-bottom:14px;margin-bottom:6px}.cab img{height:62px}.cab .t{text-align:right}.cab h1{font-size:19px;color:#004D23}.cab .s{color:#6B7280;font-size:11px;margin-top:3px}'+
@@ -3646,8 +3913,9 @@ function gerarRelatorioFiltrado(){
     '<button data-f="todas" class="on" onclick="S(this)">Todas</button><button data-f="and" onclick="S(this)">🚧 Em andamento</button><button data-f="fin" onclick="S(this)">🏁 Finalizadas</button><button data-f="atr" onclick="S(this)">⛔ Atrasadas/risco</button>'+
     '<button onclick="T(1)">⊕ Abrir todas</button><button onclick="T(0)">⊖ Fechar todas</button><span class="cnt" id="cnt"></span>'+
     '<button class="pr" onclick="P()">🖨 Imprimir / Salvar PDF</button></div>';
-  h += '<div class="pg"><div class="cab"><img src="'+REL_LOGO+'" alt="Unimed Vale do Sepotuba"><div class="t"><h1>Relatório de Obras e Orçamentos</h1><div class="s">'+escH(multi?'Todas as unidades':'Unidade: '+state.unit)+' · Emitido em '+hoje+'</div></div></div>';
+  h += '<div class="pg"><div class="cab"><img src="'+REL_LOGO+'" alt="Unimed Vale do Sepotuba"><div class="t"><h1>Relatório de Obras e Orçamentos</h1><div class="s">'+escH(_relUnidTxt())+' · Emitido em '+hoje+'</div></div></div>';
   h += '<div class="filt">Filtros aplicados: <b>'+escH(_relFiltroTxt())+'</b> · '+sel.length+' obra(s). Clique numa obra para abrir os detalhes. A impressão sai como está na tela: obras abertas com detalhes, fechadas só com a linha de resumo (use "Abrir todas" para o relatório completo).</div>';
+  if(typeof _relHistoria==='function' && S.resumo) h += _relHistoria(dados, tot, cnt, nm, sel);
 
   if(S.resumo){
     var pe = tot.valor ? tot.exe/tot.valor*100 : 0;
@@ -3924,6 +4192,1615 @@ function gerarRelatorioFiltrado(){
   }
 
   aplicar();
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   COMPLEMENTO — NOTAS E SALDOS (notas emitidas + aditivos)
+   Módulo independente: não altera nenhuma função existente.
+   Contratado por prestador = soma dos orçamentos APROVADOS da obra
+   para aquela empresa (se não houver, usa o valor do cadastro do
+   prestador). Saldo = contratado + aditivos − notas emitidas.
+   Persistência: localStorage próprio + Google Sheets (aba NotasObras)
+   quando o complemento do Apps Script estiver instalado.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var LS_KEY = 'unimed-obras-notas-v1';
+  var NF = window.NF = {
+    db: {itens:[], excluidos:[]},
+    tipo: 'nota', editId: null, incluirFin: false, abertos: {},
+    remoto: false, _carregando: false
+  };
+
+  // ── utilidades ─────────────────────────────────────────────────
+  function norm(s){ return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' '); }
+  function num(v){
+    if(typeof v==='number') return isFinite(v)?v:0;
+    var s = String(v||'').replace(/[R$\s]/g,'');
+    if(!s) return 0;
+    var neg = /^\(.*\)$/.test(s) || /-$/.test(s); s = s.replace(/[()]/g,'').replace(/-$/,'');
+    if(s.indexOf(',')>=0 && s.indexOf('.')>=0 && s.lastIndexOf('.')>s.lastIndexOf(',')) s = s.replace(/,/g,'');
+    else if(s.indexOf(',')>=0) s = s.replace(/\./g,'').replace(',','.');
+    else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+    var n = parseFloat(s); n = isFinite(n)?Math.round(n*100)/100:0; return neg?-Math.abs(n):n;
+  }
+  function brl(v){ return 'R$ '+(Math.round((+v||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function iso(d){
+    var s = String(d||'').trim(); if(!s) return '';
+    if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s); if(m) return m[3]+'-'+m[2]+'-'+m[1];
+    var dt = new Date(s); return isNaN(dt)?'':dt.toISOString().slice(0,10);
+  }
+  function dBR(s){ s=iso(s); return s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : '—'; }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return typeof escH==='function' ? escH(s) : String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';}); }
+  function jsq(s){ return esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")); }
+  function novoId(){ return 'nf'+Date.now()+Math.floor(Math.random()*1000); }
+
+  // ── persistência local ─────────────────────────────────────────
+  function carregarLocal(){
+    try{ var j = JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(j&&Array.isArray(j.itens)) NF.db = {itens:j.itens, excluidos:j.excluidos||[]}; }catch(e){}
+  }
+  function salvarLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(NF.db)); }catch(e){} }
+
+  // ── sincronização com o Sheets (somente se o complemento existir) ──
+  function itemParaSheets(it){
+    return {tipo:'nota_obra', id:it.id, reg:it.reg, unidade:it.unidade, obraId:it.obraId, obra:it.obra, prest:it.prest,
+      numero:it.numero, data:it.data, valor:it.valor, desc:it.desc||'', obs:it.obs||'', criadoEm:it.criadoEm||''};
+  }
+  function enviar(it){
+    if(!NF.remoto || typeof enviarSheets!=='function') return;
+    enviarSheets(itemParaSheets(it), function(ok){ if(ok){ it.sync = true; salvarLocal(); } });
+  }
+  function enviarExclusao(id){
+    if(!NF.remoto || typeof enviarSheets!=='function') return;
+    enviarSheets({tipo:'excluir_nota_obra', id:id});
+  }
+  NF.carregarRemoto = function(){
+    if(NF._carregando || typeof gsFetch!=='function' || typeof SCRIPT_URL==='undefined' || !SCRIPT_URL) return;
+    if(typeof _filaReenvio!=='undefined' && _filaReenvio.length) return; // espera a fila esvaziar
+    NF._carregando = true;
+    gsFetch(SCRIPT_URL, {tipo:'carregar_notas', ts:Date.now()}, function(err, data){
+      NF._carregando = false;
+      if(err || !data || !Array.isArray(data.notas)){ if(!NF.remoto){ atualizarSyncLbl(); if(err) setTimeout(NF.carregarRemoto, 15000); } return; }
+      var primeira = !NF.remoto; NF.remoto = true;
+      var tomb = {}; NF.db.excluidos.forEach(function(id){ tomb[id]=1; });
+      var remotos = data.notas.map(function(r){
+        return {id:String(r.id), reg:String(r.reg||'nota'), unidade:String(r.unidade||''), obraId:String(r.obraId||''), obra:String(r.obra||''),
+          prest:String(r.prest||''), numero:String(r.numero||''), data:iso(r.data), valor:num(r.valor), desc:String(r.desc||''), obs:String(r.obs||''),
+          criadoEm:String(r.criadoEm||''), sync:true};
+      }).filter(function(r){ return r.id && !tomb[r.id]; });
+      var idsR = {}; remotos.forEach(function(r){ idsR[r.id]=1; });
+      // exclusões pendentes: reenviar enquanto o servidor ainda tiver a linha
+      var idsTodos = {}; data.notas.forEach(function(r){ idsTodos[String(r.id)]=1; });
+      NF.db.excluidos = NF.db.excluidos.filter(function(id){ if(idsTodos[id]){ enviarExclusao(id); return true; } return false; });
+      // locais ainda não enviados permanecem e são enviados agora
+      var pend = NF.db.itens.filter(function(i){ return !i.sync && !idsR[i.id]; });
+      NF.db.itens = remotos.concat(pend);
+      salvarLocal();
+      pend.forEach(enviar);
+      if(primeira) atualizarSyncLbl();
+      if(typeof state!=='undefined' && state.menu==='notas') NF.render();
+    });
+  };
+  function atualizarSyncLbl(){
+    var el = $('nf-sync-lbl'); if(!el) return;
+    el.innerHTML = NF.remoto
+      ? '<span class="nf-sync ok" title="Lançamentos gravados na aba NotasObras da planilha">☁️ Sincronizado com o Sheets</span>'
+      : '<span class="nf-sync loc" title="Instale o complemento do Apps Script para compartilhar com a equipe. Use Backup para não perder dados.">💻 Salvo só neste navegador</span>';
+  }
+
+  // ── cálculo de contrato / saldo ────────────────────────────────
+  function obrasUnid(){ return (state.obras[state.unit]||[]); }
+  function obraPorId(id){ return obrasUnid().find(function(o){ return String(o.id)===String(id); }); }
+  function itensDaObra(o, un){
+    var id = String(o.id); un = un||state.unit;
+    return NF.db.itens.filter(function(i){
+      return i.unidade===un && (i.obraId ? i.obraId===id : i.obra===o.nome);
+    });
+  }
+  NF.contratos = function(o, un){
+    un = un||state.unit;
+    var map = {}, ord = [], alias = {};
+    // Mesmo prestador = mesmo nome OU mesmo CNPJ/CPF (ex.: renomeado para "... Ltda")
+    function get(nome, d){
+      var k = norm(nome) || '(sem nome)', dd = String(d||'').replace(/\D/g,'');
+      var key = alias[k] || (dd.length>=11 && alias['#'+dd]);
+      if(!key){ key = k; map[key] = {k:key, nome:String(nome||'(sem nome)').trim(), cnpjs:[], segs:[], orcSegs:{}, cadRows:[], orc:0, nOrc:0, cad:0, adit:0, notas:0, nNotas:0, itens:[]}; ord.push(key); }
+      alias[k] = key;
+      if(dd.length>=11){ alias['#'+dd] = key; if(map[key].cnpjs.indexOf(dd)<0) map[key].cnpjs.push(dd); }
+      return map[key];
+    }
+    (state.orcs[un]||[]).forEach(function(q){
+      if(!q.aprovado || (q.obraId ? String(q.obraId)!==String(o.id) : q.obra!==o.nome)) return;
+      var c = get(q.empresa, q.cnpj); c.orc += num(q.valor); c.nOrc++;
+      var s = q.segmento||'Geral'; if(c.segs.indexOf(s)<0) c.segs.push(s); c.orcSegs[norm(s)] = 1;
+    });
+    (o.prestadores||[]).forEach(function(p){
+      var c = get(p.nome, p.doc); c.cad += num(p.valor); c.cadRows.push({s:norm(p.servico), v:num(p.valor)});
+      var s = p.servico||''; if(s && c.segs.indexOf(s)<0) c.segs.push(s);
+    });
+    itensDaObra(o, un).forEach(function(i){
+      var c = get(i.prest); c.itens.push(i);
+      if(i.reg==='aditivo') c.adit += num(i.valor); else { c.notas += num(i.valor); c.nNotas++; }
+    });
+    return ord.map(function(k){
+      var c = map[k];
+      // Por segmento: vale o orçamento aprovado; serviço sem orçamento usa o valor do cadastro
+      var extra = c.orc>0 ? c.cadRows.filter(function(r){ return r.s && !c.orcSegs[r.s]; }).reduce(function(t,r){ return t+r.v; }, 0) : 0;
+      c.base = c.orc>0 ? c.orc + extra : c.cad;
+      c.origem = c.orc>0 ? c.nOrc+' orçamento(s) aprovado(s)'+(extra?' + cadastro de serviço sem orçamento':'') : c.cad>0 ? 'valor do cadastro do prestador' : 'sem contrato registrado';
+      c.total = c.base + c.adit;
+      c.saldo = c.total - c.notas;
+      c.pct = c.total>0 ? Math.min(999, c.notas/c.total*100) : (c.notas>0?100:0);
+      c.itens.sort(function(a,b){ return (a.data||'').localeCompare(b.data||'') || String(a.criadoEm||'').localeCompare(String(b.criadoEm||'')); });
+      return c;
+    });
+  };
+  NF._u = {num:num, iso:iso, dBR:dBR, norm:norm, brl:brl, esc:esc, jsq:jsq, novoId:novoId, salvarLocal:salvarLocal, enviar:enviar, enviarExclusao:enviarExclusao, itensDaObra:itensDaObra};
+  function somaObra(o){
+    var t = {base:0, adit:0, total:0, notas:0, saldo:0, n:0};
+    NF.contratos(o).forEach(function(c){ t.base+=c.base; t.adit+=c.adit; t.total+=c.total; t.notas+=c.notas; t.saldo+=c.saldo; t.n+=c.nNotas; });
+    t.pct = t.total>0 ? t.notas/t.total*100 : 0;
+    return t;
+  }
+
+  // ── formulário ─────────────────────────────────────────────────
+  NF.setTipo = function(t){
+    NF.tipo = t;
+    $('nf-t-nota').classList.toggle('on', t==='nota');
+    $('nf-t-aditivo').classList.toggle('on', t==='aditivo'); $('nf-t-aditivo').classList.toggle('ad', t==='aditivo');
+    $('nf-num-lbl').textContent = t==='nota' ? 'Nº da nota *' : 'Nº / identificação do aditivo *';
+    $('nf-val-hint').textContent = t==='nota' ? 'Valor bruto da nota — é abatido do saldo do prestador' : 'Acréscimo ao contrato. Use valor negativo para supressão.';
+    $('nf-form-tit').textContent = (NF.editId?'Editar ':'Lançar ')+(t==='nota'?'nota fiscal':'aditivo de contrato');
+    $('nf-btn').textContent = NF.editId ? '💾 Salvar alteração' : (t==='nota' ? '✅ Lançar nota' : '✅ Lançar aditivo');
+    NF.preview();
+  };
+  function preencherObras(){
+    var sel = $('nf-obra'), atual = sel.value;
+    var obras = obrasUnid().slice().sort(function(a,b){ return String(a.nome).localeCompare(String(b.nome)); });
+    sel.innerHTML = '<option value="">— Todas as obras (visão geral) —</option>' + obras.map(function(o){
+      var fin = typeof _obraFinalizada==='function' && _obraFinalizada(o);
+      return '<option value="'+esc(o.id)+'">'+esc(o.nome)+(fin?' 🏁':'')+'</option>';
+    }).join('');
+    sel.value = obraPorId(atual) ? atual : '';
+  }
+  function preencherPrest(){
+    var sel = $('nf-prest'), atual = sel.value, o = obraPorId($('nf-obra').value);
+    if(!o){ sel.innerHTML = '<option value="">Selecione a obra primeiro</option>'; sel.disabled = true; $('nf-prest-novo').style.display='none'; return; }
+    sel.disabled = false;
+    var cs = NF.contratos(o);
+    sel.innerHTML = '<option value="">Selecione...</option>' + cs.map(function(c){
+      return '<option value="'+esc(c.k)+'">'+esc(c.nome)+' — saldo '+brl(c.saldo)+'</option>';
+    }).join('') + '<option value="__novo">➕ Outro prestador...</option>';
+    sel.value = (atual && (atual==='__novo' || cs.some(function(c){ return c.k===atual; }))) ? atual : '';
+    $('nf-prest-novo').style.display = sel.value==='__novo' ? '' : 'none';
+  }
+  NF.onObra = function(){ preencherPrest(); NF.preview(); NF.render(); };
+  NF.onPrest = function(){ $('nf-prest-novo').style.display = $('nf-prest').value==='__novo' ? '' : 'none'; NF.preview(); };
+  function prestSel(){
+    var v = $('nf-prest').value; if(!v) return null;
+    if(v==='__novo'){ var n = $('nf-prest-novo').value.trim(); return n ? {k:norm(n), nome:n, novo:true} : null; }
+    var o = obraPorId($('nf-obra').value); if(!o) return null;
+    return NF.contratos(o).find(function(c){ return c.k===v; }) || null;
+  }
+  NF.preview = function(){
+    var box = $('nf-prev'), o = obraPorId($('nf-obra').value), p = prestSel();
+    if(!o || !p){ box.className='nf-prev'; box.innerHTML=''; return; }
+    var c = p.novo ? {total:0, notas:0, saldo:0, itens:[]} : p;
+    var v = num($('nf-val').value), antigo = 0;
+    if(NF.editId){ var e = NF.db.itens.find(function(i){ return i.id===NF.editId; }); if(e && ((p.itens||[]).indexOf(e)>=0 || norm(e.prest)===p.k)) antigo = e.reg==='aditivo' ? e.valor : -e.valor; }
+    var saldoBase = c.saldo - antigo;
+    var depois = NF.tipo==='aditivo' ? saldoBase + v : saldoBase - v;
+    box.className = 'nf-prev show';
+    box.innerHTML = '<div>Contrato atualizado<b>'+brl(c.total)+'</b></div><div>Já faturado<b>'+brl(c.notas)+'</b></div>'+
+      '<div>Saldo atual<b>'+brl(saldoBase)+'</b></div>'+
+      (v ? '<div class="'+(depois<0?'neg':'pos')+'">Saldo após este lançamento<b>'+brl(depois)+'</b></div>' : '')+
+      (v && depois<0 && NF.tipo==='nota' ? '<div class="neg">⚠ Nota excede o saldo em<b>'+brl(-depois)+'</b></div>' : '');
+  };
+  NF.limpar = function(){
+    ['nf-num','nf-val','nf-desc','nf-obs','nf-prest-novo'].forEach(function(id){ $(id).value=''; });
+    $('nf-data').value = new Date().toISOString().slice(0,10);
+    NF.editId = null; $('nf-form-card').classList.remove('nf-edit');
+    NF.setTipo(NF.tipo);
+  };
+  NF.salvar = function(){
+    var o = obraPorId($('nf-obra').value), p = prestSel();
+    var numero = $('nf-num').value.trim(), data = $('nf-data').value, v = num($('nf-val').value);
+    if(!o || !p || !numero || !data || !v || (NF.tipo==='nota' && v<0)){
+      mostrarNotify('n-warn','warn', !o?'⚠️ Selecione a obra.':!p?'⚠️ Selecione o prestador.':!numero?'⚠️ Informe o número.':!data?'⚠️ Informe a data.':'⚠️ Informe um valor válido'+(NF.tipo==='nota'?' (positivo).':'.'));
+      return;
+    }
+    var nomePrest = p.nome;
+    // duplicidade de nota (mesmo prestador + mesmo número na obra)
+    if(NF.tipo==='nota'){
+      var nn = numero.replace(/\D/g,'').replace(/^0+/,'') || norm(numero);
+      var dup = itensDaObra(o).find(function(i){ return i.reg==='nota' && i.id!==NF.editId && ((p.itens||[]).indexOf(i)>=0 || norm(i.prest)===p.k) && ((i.numero||'').replace(/\D/g,'').replace(/^0+/,'')||norm(i.numero))===nn; });
+      if(dup && !confirm('Já existe a nota nº '+dup.numero+' de '+nomePrest+' nesta obra ('+brl(dup.valor)+' em '+dBR(dup.data)+').\nLançar mesmo assim?')) return;
+      var c = p.novo ? {saldo:0} : p, antigo = 0;
+      if(NF.editId){ var e0 = NF.db.itens.find(function(i){ return i.id===NF.editId; }); if(e0 && ((p.itens||[]).indexOf(e0)>=0 || norm(e0.prest)===p.k)) antigo = e0.reg==='aditivo' ? e0.valor : -e0.valor; }
+      var depois = c.saldo - antigo - v;
+      if(depois < -0.004 && !confirm('Esta nota ultrapassa o saldo de '+nomePrest+' em '+brl(-depois)+'.\nConsidere lançar um aditivo antes. Lançar mesmo assim?')) return;
+    }
+    var it;
+    if(NF.editId){
+      it = NF.db.itens.find(function(i){ return i.id===NF.editId; });
+      if(!it){ NF.limpar(); return; }
+    } else {
+      it = {id:novoId(), criadoEm:new Date().toISOString()};
+      NF.db.itens.push(it);
+    }
+    Object.assign(it, {reg:NF.tipo, unidade:state.unit, obraId:String(o.id), obra:o.nome, prest:nomePrest, numero:numero, data:data, valor:v,
+      desc:$('nf-desc').value.trim(), obs:$('nf-obs').value.trim(), sync:false});
+    salvarLocal(); enviar(it);
+    var msg = (NF.editId?'💾 Lançamento alterado. ':'✅ '+(NF.tipo==='nota'?'Nota':'Aditivo')+' lançado. ')+'Novo saldo de '+nomePrest+': ';
+    NF.abertos[o.id+'|'+p.k] = true;
+    NF.limpar(); preencherPrest();
+    $('nf-prest').value = p.novo ? norm(nomePrest) : p.k; NF.onPrest();
+    var c2 = NF.contratos(o).find(function(x){ return x.k===norm(nomePrest); });
+    mostrarNotify('n-ok','ok', msg+brl(c2?c2.saldo:0));
+    NF.render();
+  };
+  NF.editar = function(id){
+    var it = NF.db.itens.find(function(i){ return i.id===id; }); if(!it) return;
+    var o = obraPorId(it.obraId) || obrasUnid().find(function(x){ return x.nome===it.obra; });
+    if(!o){ mostrarNotify('n-err','err','❌ Obra deste lançamento não encontrada nesta unidade.'); return; }
+    NF.editId = id;
+    $('nf-obra').value = String(o.id); preencherPrest();
+    $('nf-prest').value = norm(it.prest); NF.onPrest();
+    $('nf-num').value = it.numero; $('nf-data').value = iso(it.data); $('nf-val').value = String(it.valor).replace('.',',');
+    $('nf-desc').value = it.desc||''; $('nf-obs').value = it.obs||'';
+    $('nf-form-card').classList.add('nf-edit');
+    NF.setTipo(it.reg==='aditivo'?'aditivo':'nota');
+    NF.render();
+    $('nf-form-card').scrollIntoView({behavior:'smooth', block:'start'});
+  };
+  NF.excluir = function(id){
+    var it = NF.db.itens.find(function(i){ return i.id===id; }); if(!it) return;
+    if(!confirm('Excluir '+(it.reg==='aditivo'?'o aditivo':'a nota')+' nº '+it.numero+' de '+it.prest+' ('+brl(it.valor)+')?\nO valor volta para o saldo.')) return;
+    NF.db.itens = NF.db.itens.filter(function(i){ return i.id!==id; });
+    if(it.sync || NF.remoto){ NF.db.excluidos.push(id); enviarExclusao(id); }
+    if(NF.editId===id) NF.limpar();
+    salvarLocal(); preencherPrest(); NF.preview(); NF.render();
+    mostrarNotify('n-ok','ok','🗑 Lançamento excluído.');
+  };
+  NF.abrirObra = function(id){ $('nf-obra').value = String(id); NF.onObra(); };
+  NF.tog = function(key){ NF.abertos[key] = !NF.abertos[key]; NF.render(); };
+  NF.lancarPara = function(obraId, k, tipo){
+    $('nf-obra').value = String(obraId); preencherPrest(); $('nf-prest').value = k; NF.onPrest();
+    if(NF.editId) NF.limpar();
+    NF.setTipo(tipo);
+    $('nf-form-card').scrollIntoView({behavior:'smooth', block:'start'});
+    setTimeout(function(){ $('nf-num').focus(); }, 300);
+  };
+  NF.togFin = function(){ NF.incluirFin = !NF.incluirFin; $('nf-f-fin').classList.toggle('on', NF.incluirFin); NF.render(); };
+
+  // ── render ─────────────────────────────────────────────────────
+  NF.render = function(){
+    if(!$('pg-notas')) return;
+    $('uh-name-notas').textContent = state.unit;
+    var selObra = $('nf-obra').value;
+    preencherObras(); if($('nf-obra').value !== selObra){ preencherPrest(); NF.preview(); }
+    else if(!$('nf-prest').options.length) preencherPrest();
+    atualizarSyncLbl();
+    var q = norm(($('nf-busca')||{}).value);
+    var obras = obrasUnid();
+    var totU = 0; obras.forEach(function(o){ if(NF.incluirFin || !(typeof _obraFinalizada==='function' && _obraFinalizada(o))) totU += somaObra(o).saldo; });
+    $('nf-uh-saldo').nextElementSibling.textContent = 'saldo a faturar'+(NF.incluirFin?' (inclui finalizadas)':' — obras em andamento');
+    $('nf-uh-saldo').textContent = fmtValCompact ? (totU ? fmtValCompact(totU) : 'R$ 0') : brl(totU);
+    var o = obraPorId($('nf-obra').value);
+    $('nf-resumo').innerHTML = o ? htmlObra(o, q) : htmlGeral(obras, q);
+  };
+
+  function barra(p){
+    var cor = p>100.004 ? 'var(--err)' : p>=90 ? 'var(--warn)' : 'var(--g)';
+    return '<div class="est-bar" style="display:inline-block;vertical-align:middle;margin-right:6px"><i style="width:'+Math.min(100,p)+'%;background:'+cor+'"></i></div><span style="font-size:11px">'+p.toFixed(1).replace('.',',')+'%</span>';
+  }
+
+  function htmlGeral(obras, q){
+    var lin = obras.filter(function(o){
+      var fin = typeof _obraFinalizada==='function' && _obraFinalizada(o);
+      if(fin && !NF.incluirFin) return false;
+      if(q){ var txt = norm(o.nome+' '+NF.contratos(o).map(function(c){ return c.nome+' '+c.itens.map(function(i){return i.numero;}).join(' '); }).join(' ')); if(txt.indexOf(q)<0) return false; }
+      return true;
+    }).map(function(o){ return {o:o, t:somaObra(o)}; }).filter(function(x){ return x.t.total || x.t.notas || (x.o.prestadores||[]).length; });
+    if(!lin.length) return '<div class="card" style="text-align:center;padding:36px;color:var(--txt3)"><div style="font-size:28px;margin-bottom:8px">🧾</div>Nenhuma obra com prestador contratado'+(NF.incluirFin?'':' em andamento')+' nesta unidade.<br><span style="font-size:12px">O valor contratado vem dos orçamentos aprovados (Orçamentos › Aprovados) ou do valor do prestador na obra.</span></div>';
+    var T = {base:0, adit:0, total:0, notas:0, saldo:0};
+    lin.forEach(function(x){ ['base','adit','total','notas','saldo'].forEach(function(k){ T[k]+=x.t[k]; }); });
+    var h = '<div class="est-kpis">'+
+      kpi('Contratado (orçamentos)', brl(T.base), lin.length+' obra(s)')+kpi('Aditivos', brl(T.adit), '')+
+      kpi('Notas emitidas', brl(T.notas), (T.total?(T.notas/T.total*100).toFixed(1).replace('.',','):'0')+'% do contrato')+
+      kpi('Saldo a faturar', brl(T.saldo), '', T.saldo<0?'bad':'good')+'</div>';
+    h += '<div class="card"><div class="sec-t">Saldo por obra <span>clique para abrir os prestadores e lançar</span></div><div class="tbl-wrap"><table class="est-tb nf-tb"><thead><tr><th>Obra</th><th>Status</th><th class="n">Contratado</th><th class="n">Aditivos</th><th class="n">Contrato atual.</th><th class="n">Notas</th><th class="n">Saldo</th><th>Faturado</th></tr></thead><tbody>'+
+      lin.map(function(x){ var t=x.t, o=x.o;
+        return '<tr class="lk" onclick="NF.abrirObra(\''+jsq(o.id)+'\')"><td><b>'+esc(o.nome)+'</b></td><td><span class="bdg '+(typeof badgeCls==='function'?badgeCls(o.status):'')+'">'+esc(o.status||'—')+'</span></td>'+
+          '<td class="n">'+brl(t.base)+'</td><td class="n">'+(t.adit?brl(t.adit):'—')+'</td><td class="n">'+brl(t.total)+'</td><td class="n">'+brl(t.notas)+' <span class="mut">('+t.n+')</span></td>'+
+          '<td class="n '+(t.saldo<-0.004?'neg':'pos')+'"><b>'+brl(t.saldo)+'</b></td><td>'+barra(t.pct)+'</td></tr>';
+      }).join('')+
+      '</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">'+brl(T.base)+'</td><td class="n">'+brl(T.adit)+'</td><td class="n">'+brl(T.total)+'</td><td class="n">'+brl(T.notas)+'</td><td class="n">'+brl(T.saldo)+'</td><td>'+barra(T.total?T.notas/T.total*100:0)+'</td></tr></tfoot></table></div></div>';
+    return h;
+  }
+  function kpi(l, v, s, cls){ return '<div class="est-kpi '+(cls||'')+'"><div class="l">'+l+'</div><div class="v" style="font-size:18px">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; }
+
+  function htmlObra(o, q){
+    var cs = NF.contratos(o).filter(function(c){
+      return !q || norm(c.nome+' '+c.segs.join(' ')+' '+c.itens.map(function(i){ return i.numero+' '+i.desc; }).join(' ')).indexOf(q)>=0;
+    });
+    var t = somaObra(o);
+    var h = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:14px;font-weight:700">🏗 '+esc(o.nome)+'</div>'+
+      '<span class="bdg '+(typeof badgeCls==='function'?badgeCls(o.status):'')+'">'+esc(o.status||'—')+'</span>'+
+      '<button class="dash-filtro-btn on" style="margin-left:auto" onclick="NF.abrirObra(\'\')">← Todas as obras</button></div>';
+    h += '<div class="est-kpis">'+kpi('Contratado (orçamentos)', brl(t.base), '')+kpi('Aditivos', brl(t.adit), '')+kpi('Contrato atualizado', brl(t.total), '')+
+      kpi('Notas emitidas', brl(t.notas), t.n+' nota(s) · '+t.pct.toFixed(1).replace('.',',')+'%')+kpi('Saldo a faturar', brl(t.saldo), '', t.saldo<-0.004?'bad':'good')+'</div>';
+    if(!cs.length) return h+'<div class="card" style="text-align:center;padding:30px;color:var(--txt3)">'+(q?'Nada encontrado para a busca.':'Nenhum prestador nesta obra. Aprove um orçamento em Orçamentos ou cadastre o prestador.')+'</div>';
+    h += '<div class="card"><div class="sec-t">Prestadores <span>clique na linha para ver o extrato</span></div><div class="tbl-wrap"><table class="est-tb nf-tb"><thead><tr><th>Prestador</th><th class="n">Contratado</th><th class="n">Aditivos</th><th class="n">Contrato atual.</th><th class="n">Notas</th><th class="n">Saldo</th><th>Faturado</th><th></th></tr></thead><tbody>';
+    cs.forEach(function(c){
+      var key = o.id+'|'+c.k, ab = !!NF.abertos[key];
+      h += '<tr class="lk" onclick="NF.tog(\''+jsq(key)+'\')"><td><span class="nf-chev'+(ab?' ab':'')+'">▶</span> <b>'+esc(c.nome)+'</b><div class="nf-orig">'+esc(c.segs.join(' · ')||'—')+' — base: '+esc(c.origem)+'</div></td>'+
+        '<td class="n">'+brl(c.base)+'</td><td class="n">'+(c.adit?brl(c.adit):'—')+'</td><td class="n">'+brl(c.total)+'</td><td class="n">'+brl(c.notas)+' <span class="mut">('+c.nNotas+')</span></td>'+
+        '<td class="n '+(c.saldo<-0.004?'neg':'pos')+'"><b>'+brl(c.saldo)+'</b></td><td>'+barra(c.pct)+'</td>'+
+        '<td style="white-space:nowrap" onclick="event.stopPropagation()"><button class="btn-sm-g" style="padding:4px 9px;font-size:11px" onclick="NF.lancarPara(\''+jsq(o.id)+'\',\''+jsq(c.k)+'\',\'nota\')">🧾 Nota</button> '+
+        '<button class="btn-sm-s" style="padding:4px 9px;font-size:11px" onclick="NF.lancarPara(\''+jsq(o.id)+'\',\''+jsq(c.k)+'\',\'aditivo\')">➕ Aditivo</button></td></tr>';
+      if(ab) h += '<tr class="nf-ext"><td colspan="8">'+extrato(c)+'</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td>Total</td><td class="n">'+brl(t.base)+'</td><td class="n">'+brl(t.adit)+'</td><td class="n">'+brl(t.total)+'</td><td class="n">'+brl(t.notas)+'</td><td class="n">'+brl(t.saldo)+'</td><td>'+barra(t.pct)+'</td><td></td></tr></tfoot></table></div></div>';
+    return h;
+  }
+  function extrato(c){
+    var s = c.base;
+    var rows = '<tr><td>—</td><td><span class="bdg bdg-gray">Contrato</span></td><td>—</td><td>'+esc(c.origem)+'</td><td class="n pos">'+brl(c.base)+'</td><td class="n">'+brl(s)+'</td><td></td></tr>';
+    c.itens.forEach(function(i){
+      var ad = i.reg==='aditivo'; s += ad ? i.valor : -i.valor;
+      rows += '<tr'+(NF.editId===i.id?' style="outline:2px solid var(--warn)"':'')+'><td>'+dBR(i.data)+'</td><td><span class="bdg '+(ad?'bdg-b':'bdg-o')+'">'+(ad?'Aditivo':'Nota fiscal')+'</span>'+(i.sync||!NF.remoto?'':' <span title="Aguardando envio ao Sheets">⏳</span>')+'</td>'+
+        '<td><b>'+esc(i.numero)+'</b></td><td>'+esc(i.desc||'')+(i.obs?'<div class="nf-orig">'+esc(i.obs)+'</div>':'')+'</td>'+
+        '<td class="n '+(ad?'pos':'neg')+'">'+(ad?(i.valor<0?'':'+'):'−')+brl(ad?i.valor:i.valor).replace('R$ -','−R$ ')+'</td><td class="n '+(s<-0.004?'neg':'')+'">'+brl(s)+'</td>'+
+        '<td style="white-space:nowrap"><button class="nf-ic" title="Editar" onclick="NF.editar(\''+jsq(i.id)+'\')">✏</button> <button class="nf-ic del" title="Excluir" onclick="NF.excluir(\''+jsq(i.id)+'\')">🗑</button></td></tr>';
+    });
+    if(!c.itens.length) rows += '<tr><td colspan="7" style="color:var(--txt3);font-style:italic">Nenhuma nota ou aditivo lançado ainda.</td></tr>';
+    return '<table><thead><tr><th>Data</th><th>Tipo</th><th>Nº</th><th>Descrição</th><th class="n">Valor</th><th class="n">Saldo</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+
+  // ── exportações ────────────────────────────────────────────────
+  NF.csv = function(){
+    var rows = [['Unidade','Obra','Prestador','Tipo','Nº','Emissão','Valor','Descrição','Observação','Contrato atualizado do prestador','Saldo atual do prestador']];
+    Object.keys(state.obras).forEach(function(u){
+      (state.obras[u]||[]).forEach(function(o){
+        var cs = NF.contratos(o, u);
+        cs.forEach(function(c){ c.itens.forEach(function(i){
+          rows.push([u, o.nome, c.nome, i.reg==='aditivo'?'Aditivo':'Nota fiscal', i.numero, dBR(i.data), String(i.valor.toFixed(2)).replace('.',','), i.desc||'', i.obs||'',
+            String(c.total.toFixed(2)).replace('.',','), String(c.saldo.toFixed(2)).replace('.',',')]);
+        }); });
+      });
+    });
+    if(rows.length<2){ mostrarNotify('n-warn','warn','⚠️ Nenhum lançamento para exportar.'); return; }
+    if(typeof _csvBaixar==='function') _csvBaixar(rows, 'unimed-obras-notas');
+  };
+  NF.backup = function(){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({versao:1, gerado:new Date().toISOString(), itens:NF.db.itens}, null, 1)], {type:'application/json'}));
+    a.download = 'unimed-obras-notas-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  };
+  NF.restaurar = function(inp){
+    var f = inp.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var j = JSON.parse(r.result); if(!j || !Array.isArray(j.itens)) throw 0;
+        var ids = {}; NF.db.itens.forEach(function(i){ ids[i.id]=1; });
+        var novos = j.itens.filter(function(i){ return i && i.id && !ids[i.id]; });
+        if(!confirm('Restaurar '+novos.length+' lançamento(s) novo(s) do backup? (os já existentes são mantidos)')) return;
+        novos.forEach(function(i){ i.sync = false; i.valor = num(i.valor); NF.db.itens.push(i); enviar(i); });
+        salvarLocal(); NF.render(); mostrarNotify('n-ok','ok','📂 '+novos.length+' lançamento(s) restaurado(s).');
+      }catch(e){ mostrarNotify('n-err','err','❌ Arquivo de backup inválido.'); }
+      inp.value = '';
+    };
+    r.readAsText(f);
+  };
+
+  // ── integração não invasiva ────────────────────────────────────
+  function integrar(){
+    if(typeof renderPage!=='function' || typeof state==='undefined' || typeof menuTitles==='undefined'){ setTimeout(integrar, 100); return; }
+    menuTitles.notas = 'Notas e saldos';
+    var _renderPageOrig = renderPage;
+    window.renderPage = renderPage = function(){
+      _renderPageOrig.apply(this, arguments);
+      if(state.menu==='notas') NF.render();
+    };
+    carregarLocal();
+    NF.setTipo('nota');
+    atualizarSyncLbl();
+    NF.carregarRemoto();
+    setInterval(NF.carregarRemoto, 60000);
+  }
+  integrar();
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   COMPLEMENTO — IMPORTAÇÃO DE RELATÓRIO DE NOTAS (Excel / CSV / PDF)
+   Lê o relatório emitido pelo sistema, identifica prestador (CNPJ ou
+   nome) e obra, aponta duplicidades e lança em lote como "nota",
+   abatendo do saldo. Cada importação vira um lote que pode ser desfeito.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var LIB = {
+    xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+    pdf:  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+    pdfw: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+  };
+  var MAP_KEY = 'unimed-obras-notas-map';
+  var CAMPOS = [['prest','Prestador / fornecedor'],['cnpj','CNPJ / CPF'],['numero','Nº da nota *'],['data','Data de emissão'],['valor','Valor *'],['obra','Obra / C. custo / histórico'],['desc','Descrição']];
+  var ST = {ok:'✅ Identificada', conf:'🟡 Conferir', obra:'🟠 Escolher obra', nao:'⛔ Prestador não encontrado', dup:'🔁 Já lançada', inv:'❗ Incompleta'};
+  var NFI = window.NFI = {linhas:[], filtro:'todos', arq:'', fonte:null, map:{}, pdfRegra:'maior', idx:{}, obrasAll:[]};
+  function U(){ return NF._u; }
+  function $(id){ return document.getElementById(id); }
+
+  // ── utilidades de texto ───────────────────────────────────────
+  var STOP = {ltda:1,me:1,epp:1,eireli:1,sa:1,s:1,a:1,ss:1,mei:1,cia:1,e:1,de:1,da:1,do:1,das:1,dos:1,em:1};
+  function toks(s){ return U().norm(s).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(t){ return t && !STOP[t]; }); }
+  function nEmp(s){ return toks(s).join(' '); }
+  function simil(a, b){
+    if(!a || !b) return 0; if(a===b) return 1;
+    if(a.length>=5 && b.length>=5 && (a.indexOf(b)>=0 || b.indexOf(a)>=0)) return 0.9;
+    var A = a.split(' '), B = b.split(' '), i = A.filter(function(t){ return B.indexOf(t)>=0; }).length;
+    return i / (A.length + B.length - i);
+  }
+  function dig(s){ return String(s==null?'':s).replace(/\D/g,''); }
+  function doc14(s){ var d = dig(s); if(d.length===12 || d.length===13) d = ('00'+d).slice(-14); return d.length>=11 ? d : ''; }
+  function numKey(n){ return dig(n).replace(/^0+/,'') || U().norm(n); }
+  function dataISO(v){
+    if(v instanceof Date && !isNaN(v)) return v.toISOString().slice(0,10);
+    if(typeof v==='number' && v>20000 && v<80000) return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+    var s = String(v||'').trim(), m;
+    if((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s))){ var y = m[3].length===2 ? '20'+m[3] : m[3]; return y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
+    return U().iso(s);
+  }
+  function carregarLib(url){
+    return new Promise(function(ok, err){
+      var s = document.createElement('script'); s.src = url; s.onload = ok;
+      s.onerror = function(){ err(new Error('Não foi possível carregar '+url.split('/').pop()+' (verifique a internet).')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // ── índice de prestadores contratados (todas as unidades) ───────
+  function indexar(){
+    var idx = {}, all = [];
+    Object.keys(state.obras||{}).forEach(function(un){
+      (state.obras[un]||[]).forEach(function(o){
+        var fin = typeof _obraFinalizada==='function' && _obraFinalizada(o);
+        all.push({ref:un+'|'+o.id, un:un, o:o, fin:fin});
+        NF.contratos(o, un).forEach(function(c){
+          var k = nEmp(c.nome) || c.k;
+          var p = idx[k] || (idx[k] = {key:k, nome:c.nome, cnpjs:[], obras:[]});
+          c.cnpjs.forEach(function(d){ d = doc14(d); if(d && p.cnpjs.indexOf(d)<0) p.cnpjs.push(d); });
+          p.obras.push({ref:un+'|'+o.id, un:un, o:o, fin:fin});
+        });
+      });
+    });
+    all.sort(function(a,b){ return (a.un+a.o.nome).localeCompare(b.un+b.o.nome); });
+    NFI.idx = idx; NFI.obrasAll = all;
+  }
+  function refObra(ref){ return NFI.obrasAll.find(function(x){ return x.ref===ref; }); }
+  function contrato(ref, pKey){
+    var x = refObra(ref); if(!x || !pKey || pKey==='__novo') return null;
+    return NF.contratos(x.o, x.un).find(function(c){ return (nEmp(c.nome)||c.k)===pKey; }) || null;
+  }
+  function rotObra(x){ return x.un+' › '+x.o.nome+(x.fin?' 🏁':''); }
+
+  function identificarPrest(l){
+    var idx = NFI.idx, d = doc14(l.cnpj), best = null, sc = 0, via = '';
+    if(d) Object.keys(idx).some(function(k){ if(idx[k].cnpjs.indexOf(d)>=0){ best = idx[k]; sc = 1; via = 'CNPJ'; return true; } });
+    if(!best && l.prestTxt){
+      var n = nEmp(l.prestTxt);
+      Object.keys(idx).forEach(function(k){ var s = simil(n, k); if(s>sc){ sc = s; best = idx[k]; } });
+      via = 'nome'; if(sc<0.6){ best = null; sc = 0; }
+    }
+    if(!best && l.linhaTxt){ // PDF: nome do prestador contido na linha
+      var L = ' '+nEmp(l.linhaTxt)+' ';
+      Object.keys(idx).forEach(function(k){ if(k.length>=4 && L.indexOf(' '+k+' ')>=0 && (!best || k.length>best.key.length)){ best = idx[k]; sc = 0.95; via = 'nome na linha'; } });
+    }
+    return best ? {p:best, sc:sc, via:via} : null;
+  }
+  function escolherObra(p, l){
+    var obs = p.obras;
+    if(obs.length===1) return {ref:obs[0].ref, certo:true};
+    var txt = ' '+nEmp([l.obraTxt, l.desc, l.linhaTxt].join(' '))+' ', ot = nEmp(l.obraTxt);
+    var hits = obs.filter(function(x){ var on = nEmp(x.o.nome); return on && (txt.indexOf(' '+on+' ')>=0 || (ot && simil(on, ot)>=0.6)); });
+    if(hits.length===1) return {ref:hits[0].ref, certo:true};
+    var cand = (hits.length ? hits : obs).filter(function(x){ return !x.fin; });
+    if(cand.length===1) return {ref:cand[0].ref, certo:false, via:'única obra em andamento'};
+    var comSaldo = cand.filter(function(x){ var c = contrato(x.ref, p.key); return c && c.saldo >= l.valor - 0.004; });
+    if(comSaldo.length===1) return {ref:comSaldo[0].ref, certo:false, via:'única obra com saldo suficiente'};
+    return {ref:''};
+  }
+
+  // ── status de cada linha ───────────────────────────────────────
+  function nomeFinal(l){
+    if(l.pKey==='__novo') return (l.prestTxt||'').trim();
+    var c = contrato(l.oRef, l.pKey); if(c) return c.nome;
+    return NFI.idx[l.pKey] ? NFI.idx[l.pKey].nome : '';
+  }
+  function avaliar(){
+    var vistos = {};
+    var lanc = {}; NF.db.itens.forEach(function(i){ if(i.reg!=='aditivo') lanc[nEmp(i.prest)+'#'+numKey(i.numero)] = i; });
+    NFI.linhas.forEach(function(l){
+      var antes = l.status;
+      l.msg = '';
+      if(!l.numero || !(l.valor>0)){ l.status = 'inv'; l.msg = !l.numero ? 'Sem nº da nota' : 'Sem valor'; }
+      else {
+        var chave = nEmp(nomeFinal(l) || l.prestTxt)+'#'+numKey(l.numero);
+        var ex = lanc[chave];
+        if(ex){ l.status = 'dup'; l.msg = 'Já lançada em '+ex.obra+' ('+U().brl(ex.valor)+')'; }
+        else if(vistos[chave]){ l.status = 'dup'; l.msg = 'Repetida no arquivo (linha '+vistos[chave]+')'; }
+        else if(!l.pKey){ l.status = 'nao'; l.msg = 'Escolha o prestador se for de obra'; }
+        else if(!l.oRef){ l.status = 'obra'; l.msg = 'Prestador em mais de uma obra'; }
+        else { l.status = l.conf ? 'conf' : 'ok'; l.msg = l.conf || ''; }
+        if(l.status!=='dup' && l.status!=='inv') vistos[chave] = l.n;
+      }
+      if(antes===undefined) l.marcado = (l.status==='ok' || l.status==='conf');
+      else if(antes!==l.status) l.marcado = (l.status==='ok' || l.status==='conf');
+    });
+  }
+  function prepararLinha(l){
+    var r = identificarPrest(l);
+    l.pKey = ''; l.oRef = ''; l.conf = '';
+    if(r){
+      l.pKey = r.p.key;
+      if(r.sc<0.85) l.conf = 'Nome parecido ('+Math.round(r.sc*100)+'%): confira o prestador';
+      var ob = escolherObra(r.p, l);
+      l.oRef = ob.ref;
+      if(ob.ref && !ob.certo) l.conf = (l.conf?l.conf+' · ':'')+'Obra sugerida: '+ob.via;
+      l.via = r.via;
+    }
+    return l;
+  }
+
+  // ── leitura de arquivos ────────────────────────────────────────
+  function lerArquivo(f){
+    NFI.arq = f.name; NFI.linhas = []; NFI.filtro = 'todos';
+    corpo('<div class="nfi-load">⏳ Lendo <b>'+U().esc(f.name)+'</b>...</div>');
+    var ext = (f.name.split('.').pop()||'').toLowerCase();
+    var rd = new FileReader();
+    rd.onload = function(){
+      var buf = rd.result, p;
+      if(ext==='pdf') p = lerPDF(buf);
+      else if(ext==='csv' || ext==='txt') p = Promise.resolve(lerCSV(buf));
+      else p = lerXLSX(buf);
+      p.then(function(){ previa(); }).catch(function(e){ corpo('<div class="nfi-load" style="color:var(--err)">❌ '+U().esc(e.message||e)+'</div>'+inicioHTML()); });
+    };
+    rd.readAsArrayBuffer(f);
+  }
+  function lerCSV(buf){
+    var txt;
+    try{ txt = new TextDecoder('utf-8', {fatal:true}).decode(buf); }catch(e){ txt = new TextDecoder('windows-1252').decode(buf); }
+    txt = txt.replace(/^﻿/,'');
+    var amostra = txt.split(/\r?\n/).slice(0,10).join('\n');
+    var delim = [';','\t',',','|'].map(function(d){ return [d, amostra.split(d).length]; }).sort(function(a,b){ return b[1]-a[1]; })[0][0];
+    var rows = [], row = [], cel = '', q = false;
+    for(var i=0;i<txt.length;i++){
+      var ch = txt[i];
+      if(q){ if(ch==='"'){ if(txt[i+1]==='"'){ cel+='"'; i++; } else q = false; } else cel += ch; }
+      else if(ch==='"') q = true;
+      else if(ch===delim){ row.push(cel); cel=''; }
+      else if(ch==='\n' || ch==='\r'){ if(ch==='\r' && txt[i+1]==='\n') i++; row.push(cel); rows.push(row); row=[]; cel=''; }
+      else cel += ch;
+    }
+    if(cel || row.length){ row.push(cel); rows.push(row); }
+    NFI.fonte = {tipo:'tab', abas:{'CSV':{raw:rows, txt:rows}}, aba:'CSV'};
+    prepararTabela();
+  }
+  function lerXLSX(buf){
+    return (window.XLSX ? Promise.resolve() : carregarLib(LIB.xlsx)).then(function(){
+      var wb = XLSX.read(new Uint8Array(buf), {type:'array', cellDates:true});
+      var abas = {}, melhor = null, max = -1;
+      wb.SheetNames.forEach(function(n){
+        var ws = wb.Sheets[n];
+        var raw = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+        var txt = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:'', dateNF:'dd/mm/yyyy'});
+        abas[n] = {raw:raw, txt:txt}; if(raw.length>max){ max = raw.length; melhor = n; }
+      });
+      NFI.fonte = {tipo:'tab', abas:abas, aba:melhor};
+      prepararTabela();
+    });
+  }
+  var KW = /fornec|prestador|razao|favorecido|credor|emitente|cnpj|cpf|nota|numero|documento|emiss|data|valor|vlr|total|obra|centro|custo|historico|descri|^nf|^n[º°o.]?$/;
+  var RX = {
+    cnpj:/cnpj|cpf|cgc|inscricao/,
+    data:/emiss|^data|^dt|data/,
+    valor:/valor|vlr|total|montante|bruto/,
+    numero:/(^|\s)(n[º°o.]?|num|numero|nro)(\s|\.|$)|nota|^nf|nfs?-?e|documento|^doc|titulo/,
+    prest:/fornec|prestador|razao|favorecido|credor|emitente|empresa|parceiro|nome/,
+    obra:/obra|centro|c\.?\s?c\.?$|custo|projeto|historico|complemento/,
+    desc:/descri|historico|servico|complemento|observ/
+  };
+  function prepararTabela(){
+    var F = NFI.fonte, A = F.abas[F.aba], txt = A.txt;
+    var hdr = -1, best = 1;
+    for(var r=0; r<Math.min(40, txt.length); r++){
+      var s = (txt[r]||[]).filter(function(c){ c = String(c); return c && c.length<45 && KW.test(U().norm(c)); }).length;
+      if(s>best){ best = s; hdr = r; }
+    }
+    F.hdr = hdr;
+    var ncol = Math.max.apply(null, txt.slice(0,200).map(function(r){ return r.length; }).concat([1]));
+    F.cols = [];
+    for(var c=0;c<ncol;c++){ var h = hdr>=0 ? String(txt[hdr][c]||'').trim() : ''; F.cols.push(String.fromCharCode(65+(c%26))+(c>=26?Math.floor(c/26):'')+(h?' — '+h:'')); }
+    var assinatura = hdr>=0 ? txt[hdr].join('|') : '';
+    var salvos = {}; try{ salvos = JSON.parse(localStorage.getItem(MAP_KEY)||'{}'); }catch(e){}
+    NFI.map = (assinatura && salvos[assinatura]) || adivinhar(hdr>=0 ? txt[hdr] : []);
+    F.assinatura = assinatura;
+    montarLinhasTab();
+  }
+  function adivinhar(cab){
+    var m = {}, usadas = {};
+    var hs = cab.map(function(h){ return U().norm(h); });
+    ['cnpj','data','valor','numero','prest','obra','desc'].forEach(function(campo){
+      var cands = [];
+      hs.forEach(function(h, i){ if(!usadas[i] && h && RX[campo].test(h)) cands.push(i); });
+      if(campo==='valor' && cands.length>1){
+        var bruto = cands.filter(function(i){ return /bruto/.test(hs[i]); });
+        var limpos = cands.filter(function(i){ return !/liq|desc|ret|iss|irrf|inss|pis|cofins|csll|juros|multa|pago/.test(hs[i]); });
+        cands = bruto.length ? bruto : limpos.length ? limpos : cands;
+      }
+      if(campo==='data' && cands.length>1){ var em = cands.filter(function(i){ return /emiss/.test(hs[i]); }); if(em.length) cands = em; }
+      if(cands.length){ m[campo] = cands[0]; usadas[cands[0]] = 1; }
+    });
+    return m;
+  }
+  function montarLinhasTab(){
+    var F = NFI.fonte, A = F.abas[F.aba], m = NFI.map, ultPrest = '', ultCnpj = '';
+    var out = [];
+    function cel(arr, r, c){ return c===undefined || c==='' ? '' : (arr[r]||[])[c]; }
+    for(var r = F.hdr+1; r<A.raw.length; r++){
+      var tx = A.txt[r]||[], vazia = !tx.some(function(c){ return String(c).trim(); });
+      if(vazia) continue;
+      if(tx.some(function(c){ return /^(sub)?total|^soma|^total geral/.test(U().norm(c)); }) && !String(cel(A.txt,r,m.numero)).trim()) continue;
+      var prest = String(cel(A.txt,r,m.prest)||'').trim(), cnpj = String(cel(A.txt,r,m.cnpj)||'').trim();
+      var vRaw = cel(A.raw,r,m.valor), valor = typeof vRaw==='number' ? Math.round(vRaw*100)/100 : U().num(vRaw);
+      if(!prest && !cnpj && valor){ prest = ultPrest; cnpj = ultCnpj; }          // relatórios agrupados
+      if(prest || cnpj){ ultPrest = prest; ultCnpj = cnpj; }
+      if(!valor && !String(cel(A.txt,r,m.numero)).trim()) continue;              // linha de cabeçalho de grupo
+      var dr = cel(A.raw,r,m.data);
+      out.push({n:r+1, orig:tx.filter(function(c){ return String(c).trim(); }).join(' | '), prestTxt:prest, cnpj:cnpj,
+        numero:String(cel(A.txt,r,m.numero)||'').trim(), data:dataISO(dr instanceof Date || typeof dr==='number' ? dr : cel(A.txt,r,m.data)),
+        valor:valor, obraTxt:String(cel(A.txt,r,m.obra)||'').trim(), desc:String(cel(A.txt,r,m.desc)||cel(A.txt,r,m.obra)||'').trim().slice(0,120)});
+    }
+    indexar(); NFI.linhas = out.map(prepararLinha); avaliar();
+  }
+  function lerPDF(buf){
+    return (window.pdfjsLib ? Promise.resolve() : carregarLib(LIB.pdf)).then(function(){
+      var lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+      lib.GlobalWorkerOptions.workerSrc = LIB.pdfw;
+      return lib.getDocument({data:new Uint8Array(buf)}).promise;
+    }).then(function(pdf){
+      var pags = []; for(var i=1;i<=pdf.numPages;i++) pags.push(i);
+      return Promise.all(pags.map(function(n){ return pdf.getPage(n).then(function(pg){ return pg.getTextContent(); }); }));
+    }).then(function(conts){
+      var linhas = [];
+      conts.forEach(function(ct){
+        var its = ct.items.filter(function(i){ return i.str && i.str.trim(); }).map(function(i){ return {s:i.str, x:i.transform[4], y:i.transform[5], w:i.width||0}; });
+        its.sort(function(a,b){ return b.y-a.y || a.x-b.x; });
+        var cur = null;
+        its.forEach(function(i){
+          if(!cur || Math.abs(cur.y - i.y) > 2.5){ cur = {y:i.y, its:[]}; linhas.push(cur); }
+          cur.its.push(i);
+        });
+      });
+      NFI.fonte = {tipo:'pdf', linhas:linhas.map(function(l){
+        l.its.sort(function(a,b){ return a.x-b.x; });
+        var s = '', fim = null;
+        l.its.forEach(function(i){ s += (fim===null ? '' : (i.x - fim > 6 ? '   ' : (/\s$/.test(s)?'':' '))) + i.s; fim = i.x + i.w; });
+        return s.replace(/\s+$/,'');
+      }).filter(function(s){ return s.trim(); })};
+      if(!NFI.fonte.linhas.length) throw new Error('O PDF não tem texto selecionável (provavelmente é imagem escaneada). Exporte o relatório em Excel/CSV.');
+      montarLinhasPDF();
+    });
+  }
+  var RX_VAL = /(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g;
+  var RX_DT = /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/;
+  var RX_DOC = /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/;
+  function montarLinhasPDF(){
+    indexar();
+    var out = [], ctx = {txt:'', cnpj:''};
+    NFI.fonte.linhas.forEach(function(s, k){
+      var nrm = U().norm(s);
+      if(/^(sub)?total|total geral|^soma/.test(nrm)) return;
+      var vals = s.match(RX_VAL) || [];
+      var cnpjM = s.match(RX_DOC);
+      if(!vals.length){ // possível cabeçalho de grupo ("Fornecedor: X  CNPJ ...")
+        if(cnpjM || identificarPrest({linhaTxt:s})) ctx = {txt:s, cnpj:cnpjM?cnpjM[0]:''};
+        return;
+      }
+      var nums = vals.map(function(v){ return U().num(v); });
+      var valor = NFI.pdfRegra==='primeiro' ? nums[0] : NFI.pdfRegra==='ultimo' ? nums[nums.length-1] : Math.max.apply(null, nums);
+      var dtM = s.match(RX_DT);
+      var resto = s.replace(RX_VAL,' ').replace(RX_DOC,' ').replace(new RegExp(RX_DT.source,'g'),' ');
+      var nm = /(?:nfs?-?e?|nota(?:\s+fiscal)?|n[º°o]\.?|doc(?:umento)?\.?|t[ií]tulo)\s*[:#]?\s*(\d[\d.\/-]{0,14})/i.exec(resto) || /\b(\d{3,10})\b/.exec(resto);
+      var numero = nm ? nm[1].replace(/[.\/-]+$/,'') : '';
+      var txt = resto.replace(nm ? nm[0] : '', ' ').replace(/\s{2,}/g,' ').trim();
+      var l = {n:k+1, orig:s, prestTxt:txt.slice(0,80), cnpj:cnpjM?cnpjM[0]:'', numero:numero, data:dtM?dataISO(dtM[0]):'', valor:valor,
+        obraTxt:'', desc:txt.slice(0,120), linhaTxt:s, vals:nums};
+      if(!identificarPrest(l) && (ctx.txt || ctx.cnpj)){ l.linhaTxt = s+' '+ctx.txt; if(!l.cnpj) l.cnpj = ctx.cnpj; l.prestTxt = l.prestTxt || ctx.txt.slice(0,80); }
+      out.push(l);
+    });
+    NFI.linhas = out.map(prepararLinha); avaliar();
+  }
+
+  // ── interface ──────────────────────────────────────────────────
+  function garantirModal(){
+    if($('nfi-ov')) return;
+    var d = document.createElement('div'); d.id = 'nfi-ov'; d.className = 'nfi-ov';
+    d.innerHTML = '<div class="nfi-box"><div class="nfi-hd"><span style="font-size:20px">📥</span><h3 id="nfi-tit">Importar relatório de notas</h3><span id="nfi-sub" style="font-size:12px;color:var(--txt3)"></span><button class="x" onclick="NFI.fechar()">✕</button></div>'+
+      '<div class="nfi-bd" id="nfi-bd"></div><div class="nfi-ft" id="nfi-ft"></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('mousedown', function(e){ if(e.target===d) NFI.fechar(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && d.classList.contains('show')) NFI.fechar(); });
+  }
+  function corpo(h, ft){ $('nfi-bd').innerHTML = h; $('nfi-ft').innerHTML = ft||''; $('nfi-ft').style.display = ft ? '' : 'none'; }
+  NFI.abrir = function(){ garantirModal(); $('nfi-ov').classList.add('show'); NFI.inicio(); };
+  NFI.fechar = function(){ var o = $('nfi-ov'); if(o) o.classList.remove('show'); };
+  function lotes(){
+    var g = {};
+    NF.db.itens.forEach(function(i){
+      var m = /Importado de (.+?) · lote (L[a-z0-9]+)/.exec(i.obs||''); if(!m) return;
+      var L = g[m[2]] || (g[m[2]] = {lote:m[2], arq:m[1], n:0, tot:0, em:i.criadoEm||''});
+      L.n++; L.tot += U().num(i.valor); if(i.criadoEm && i.criadoEm<L.em) L.em = i.criadoEm;
+    });
+    return Object.keys(g).map(function(k){ return g[k]; }).sort(function(a,b){ return String(b.em).localeCompare(String(a.em)); });
+  }
+  function inicioHTML(){
+    var ls = lotes();
+    return '<label class="nfi-drop" id="nfi-drop"><div style="font-size:30px">📄</div><b>Clique ou arraste o relatório aqui</b>'+
+      'Excel (.xlsx/.xls), CSV ou PDF com texto. Ideal: relatório de notas/títulos com fornecedor ou CNPJ, nº da nota, emissão e valor.'+
+      '<input type="file" accept=".xlsx,.xls,.xlsm,.csv,.txt,.pdf" style="display:none" onchange="NFI.arquivo(this)"></label>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px;font-size:12px;color:var(--txt2)">'+
+      '<div class="card" style="margin:0;padding:12px"><b>🔎 Prestador</b><br>Pelo CNPJ (cadastrado no orçamento/prestador) ou pelo nome, ignorando acentos, LTDA, ME, EIRELI.</div>'+
+      '<div class="card" style="margin:0;padding:12px"><b>🏗 Obra</b><br>Automática se o prestador tem contrato em uma obra só; senão pelo nome da obra/centro de custo no relatório, ou você escolhe.</div>'+
+      '<div class="card" style="margin:0;padding:12px"><b>🔁 Duplicidade</b><br>Mesmo prestador + mesmo nº de nota já lançado é ignorado. Pode subir o relatório do mês inteiro de novo.</div></div>'+
+      (ls.length ? '<div class="nfi-lotes"><div class="sec-t">Importações realizadas <span>desfazer remove todas as notas do lote</span></div><table><thead><tr><th>Quando</th><th>Arquivo</th><th>Notas</th><th>Total</th><th></th></tr></thead><tbody>'+
+        ls.map(function(L){ return '<tr><td>'+(L.em ? new Date(L.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—')+'</td><td>'+U().esc(L.arq)+'</td><td>'+L.n+'</td><td style="font-family:var(--mono)">'+U().brl(L.tot)+'</td>'+
+          '<td><button class="nf-ic del" onclick="NFI.desfazer(\''+L.lote+'\')">↩ Desfazer</button></td></tr>'; }).join('')+'</tbody></table></div>' : '');
+  }
+  NFI.inicio = function(){
+    $('nfi-sub').textContent = '';
+    corpo(inicioHTML());
+    var dz = $('nfi-drop');
+    ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function(e){ var f = e.dataTransfer.files[0]; if(f) lerArquivo(f); });
+  };
+  NFI.arquivo = function(inp){ var f = inp.files[0]; if(f) lerArquivo(f); };
+
+  function contagem(){
+    var c = {todos:NFI.linhas.length}; Object.keys(ST).forEach(function(k){ c[k] = 0; });
+    NFI.linhas.forEach(function(l){ c[l.status]++; }); return c;
+  }
+  function saldosApos(){
+    var run = {};
+    NFI.linhas.forEach(function(l){
+      l.saldoApos = null;
+      if(!l.marcado || !(l.status==='ok' || l.status==='conf')) return;
+      var k = l.oRef+'#'+l.pKey;
+      if(!(k in run)){ var c = contrato(l.oRef, l.pKey); run[k] = c ? c.saldo : 0; }
+      run[k] -= l.valor; l.saldoApos = run[k];
+    });
+  }
+  function mapaHTML(){
+    var F = NFI.fonte;
+    if(F.tipo==='pdf') return '<div class="nfi-map" style="grid-template-columns:1fr 2fr"><div><label>Quando a linha tem vários valores</label><select onchange="NFI.regraPDF(this.value)">'+
+      [['maior','Usar o maior (valor bruto)'],['primeiro','Usar o primeiro'],['ultimo','Usar o último']].map(function(o){ return '<option value="'+o[0]+'"'+(NFI.pdfRegra===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+
+      '</select></div><div style="font-size:11.5px;color:var(--txt3);align-self:center">PDF lido por linhas de texto ('+F.linhas.length+' linhas). Linhas sem valor em R$ são ignoradas; cabeçalhos de grupo com nome/CNPJ do fornecedor valem para as linhas abaixo. Confira nº e valor — você pode corrigir na tabela.</div></div>';
+    var opts = function(sel){ return '<option value="">— não usar —</option>'+F.cols.map(function(c,i){ return '<option value="'+i+'"'+(String(sel)===String(i)?' selected':'')+'>'+U().esc(c)+'</option>'; }).join(''); };
+    var abas = Object.keys(F.abas);
+    return '<div class="nfi-map">'+(abas.length>1 ? '<div><label>Planilha</label><select onchange="NFI.aba(this.value)">'+abas.map(function(a){ return '<option'+(a===F.aba?' selected':'')+'>'+U().esc(a)+'</option>'; }).join('')+'</select></div>' : '')+
+      CAMPOS.map(function(c){ return '<div><label>'+c[1]+'</label><select onchange="NFI.mapear(\''+c[0]+'\',this.value)">'+opts(NFI.map[c[0]])+'</select></div>'; }).join('')+
+      '<div style="font-size:10.5px;color:var(--txt3);align-self:end">Cabeçalho na linha '+(F.hdr+1||'—')+'. O mapeamento fica salvo para os próximos relatórios iguais.</div></div>';
+  }
+  function optPrest(l){
+    var p = NFI.idx[l.pKey];
+    return '<option value="'+U().esc(l.pKey)+'" selected>'+(l.pKey==='__novo' ? '➕ '+U().esc(l.prestTxt||'Novo') : p ? U().esc(p.nome) : '— não identificado —')+'</option>';
+  }
+  function optObra(l){ var x = refObra(l.oRef); return '<option value="'+U().esc(l.oRef)+'" selected>'+(x ? U().esc(rotObra(x)) : '— escolher obra —')+'</option>'; }
+  NFI.popPrest = function(sel, i){
+    if(sel.dataset.full) return; sel.dataset.full = 1;
+    var l = NFI.linhas[i], ks = Object.keys(NFI.idx).sort(function(a,b){ return NFI.idx[a].nome.localeCompare(NFI.idx[b].nome); });
+    sel.innerHTML = '<option value="">— não é de obra / ignorar —</option>'+ks.map(function(k){ return '<option value="'+U().esc(k)+'"'+(k===l.pKey?' selected':'')+'>'+U().esc(NFI.idx[k].nome)+' ('+NFI.idx[k].obras.length+' obra'+(NFI.idx[k].obras.length>1?'s':'')+')</option>'; }).join('')+
+      (l.prestTxt ? '<option value="__novo"'+(l.pKey==='__novo'?' selected':'')+'>➕ Usar "'+U().esc(l.prestTxt.slice(0,40))+'" como novo prestador</option>' : '');
+  };
+  NFI.popObra = function(sel, i){
+    if(sel.dataset.full) return; sel.dataset.full = 1;
+    var l = NFI.linhas[i], p = NFI.idx[l.pKey], dele = p ? p.obras.map(function(x){ return x.ref; }) : [];
+    var op = function(x){ return '<option value="'+U().esc(x.ref)+'"'+(x.ref===l.oRef?' selected':'')+'>'+U().esc(rotObra(x))+'</option>'; };
+    sel.innerHTML = '<option value="">— escolher obra —</option>'+
+      (dele.length ? '<optgroup label="Obras com contrato deste prestador">'+NFI.obrasAll.filter(function(x){ return dele.indexOf(x.ref)>=0; }).map(op).join('')+'</optgroup>' : '')+
+      '<optgroup label="Todas as obras">'+NFI.obrasAll.filter(function(x){ return dele.indexOf(x.ref)<0; }).map(op).join('')+'</optgroup>';
+  };
+  function previa(){
+    saldosApos();
+    var c = contagem(), f = NFI.filtro, U_ = U();
+    $('nfi-sub').textContent = NFI.arq+' · '+NFI.linhas.length+' linha(s) com valor';
+    var chips = '<div class="nfi-chips">'+[['todos','Todas']].concat(Object.keys(ST).map(function(k){ return [k, ST[k]]; })).map(function(x){
+      return '<button class="nfi-chip'+(f===x[0]?' on':'')+'" onclick="NFI.filtrar(\''+x[0]+'\')">'+x[1]+' <b>'+c[x[0]]+'</b></button>'; }).join('')+
+      '<span style="margin-left:auto;font-size:11px"><a href="#" onclick="NFI.marcarTodos(true);return false">marcar visíveis</a> · <a href="#" onclick="NFI.marcarTodos(false);return false">desmarcar visíveis</a></span></div>';
+    var vis = NFI.linhas.map(function(l,i){ return [l,i]; }).filter(function(x){ return f==='todos' || x[0].status===f; });
+    var linhas = vis.map(function(x){
+      var l = x[0], i = x[1], pode = (l.status==='ok' || l.status==='conf');
+      return '<tr class="st-'+l.status+(l.marcado?'':' off')+'"><td><input type="checkbox"'+(l.marcado?' checked':'')+(pode?'':' disabled')+' onchange="NFI.marcar('+i+',this.checked)"></td>'+
+        '<td><span class="nfi-st '+l.status+'" title="'+U_.esc(l.msg||'')+'">'+ST[l.status]+'</span>'+(l.msg?'<div class="nfi-orig" title="'+U_.esc(l.msg)+'">'+U_.esc(l.msg)+'</div>':'')+'</td>'+
+        '<td title="Linha '+l.n+': '+U_.esc(l.orig)+'"><div style="font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+U_.esc(l.prestTxt||'—')+'</div><div class="nfi-orig">'+(l.cnpj?U_.esc(l.cnpj)+' · ':'')+'linha '+l.n+(l.via?' · por '+l.via:'')+'</div></td>'+
+        '<td style="min-width:170px"><select onfocus="NFI.popPrest(this,'+i+')" onmousedown="NFI.popPrest(this,'+i+')" onchange="NFI.setPrest('+i+',this.value)">'+optPrest(l)+'</select></td>'+
+        '<td style="min-width:190px"><select onfocus="NFI.popObra(this,'+i+')" onmousedown="NFI.popObra(this,'+i+')" onchange="NFI.set('+i+',\'oRef\',this.value)"'+(l.pKey?'':' disabled')+'>'+optObra(l)+'</select></td>'+
+        '<td><input type="text" style="min-width:72px" value="'+U_.esc(l.numero)+'" onchange="NFI.set('+i+',\'numero\',this.value)"></td>'+
+        '<td><input type="date" value="'+U_.esc(l.data)+'" style="font-size:11.5px;padding:3px;min-width:122px" onchange="NFI.set('+i+',\'data\',this.value)"></td>'+
+        '<td><input type="text" value="'+U_.esc(String(l.valor||'').replace('.',','))+'" style="text-align:right;min-width:92px" onchange="NFI.set('+i+',\'valor\',this.value)"></td>'+
+        '<td class="n'+(l.saldoApos!==null && l.saldoApos<-0.004?' nfi-neg':'')+'">'+(l.saldoApos===null?'—':U_.brl(l.saldoApos))+'</td>'+
+        '<td style="min-width:140px"><input type="text" value="'+U_.esc(l.desc)+'" onchange="NFI.set('+i+',\'desc\',this.value)"></td></tr>';
+    }).join('');
+    var sel = NFI.linhas.filter(function(l){ return l.marcado && (l.status==='ok' || l.status==='conf'); });
+    var tot = sel.reduce(function(s,l){ return s+l.valor; }, 0), estouro = sel.filter(function(l){ return l.saldoApos<-0.004; }).length;
+    corpo(mapaHTML()+chips+
+      (NFI.linhas.length ? '<div class="tbl-wrap"><table class="nfi-tb"><thead><tr><th></th><th>Situação</th><th>No relatório</th><th>Prestador</th><th>Obra</th><th>Nº nota</th><th>Emissão</th><th style="text-align:right">Valor</th><th style="text-align:right">Saldo após</th><th>Descrição</th></tr></thead><tbody>'+
+        (linhas || '<tr><td colspan="10" style="padding:20px;text-align:center;color:var(--txt3)">Nenhuma linha nesta situação.</td></tr>')+'</tbody></table></div>'
+        : '<div class="nfi-load">Nenhuma linha com valor encontrada. '+(NFI.fonte.tipo==='tab'?'Confira o mapeamento das colunas acima.':'')+'</div>'),
+      '<button class="btn-s" onclick="NFI.inicio()">← Outro arquivo</button>'+
+      '<div style="font-size:12.5px"><b>'+sel.length+'</b> nota(s) selecionada(s) · <b style="font-family:var(--mono)">'+U_.brl(tot)+'</b>'+(estouro?' · <span class="nfi-neg">⚠ '+estouro+' deixam saldo negativo</span>':'')+'</div>'+
+      '<button class="btn-s" style="margin-left:auto" onclick="NFI.fechar()">Cancelar</button>'+
+      '<button class="btn-g"'+(sel.length?'':' disabled style="opacity:.5"')+' onclick="NFI.lancar()">✅ Lançar '+sel.length+' nota(s)</button>');
+  }
+  NFI.filtrar = function(f){ NFI.filtro = f; previa(); };
+  NFI.marcar = function(i, v){ NFI.linhas[i].marcado = v; previa(); };
+  NFI.marcarTodos = function(v){ NFI.linhas.forEach(function(l){ if((NFI.filtro==='todos' || l.status===NFI.filtro) && (l.status==='ok' || l.status==='conf')) l.marcado = v; }); previa(); };
+  NFI.setPrest = function(i, v){
+    var l = NFI.linhas[i]; l.pKey = v; l.conf = ''; l.oRef = '';
+    var p = NFI.idx[v];
+    if(p){ var ob = escolherObra(p, l); l.oRef = ob.ref; if(ob.ref && !ob.certo) l.conf = 'Obra sugerida: '+ob.via; }
+    avaliar(); previa();
+  };
+  NFI.set = function(i, campo, v){
+    var l = NFI.linhas[i];
+    if(campo==='valor') v = U().num(v);
+    if(campo==='oRef') l.conf = '';
+    l[campo] = v; avaliar(); previa();
+  };
+  NFI.mapear = function(campo, v){
+    if(v==='') delete NFI.map[campo]; else NFI.map[campo] = +v;
+    var F = NFI.fonte;
+    if(F.assinatura){ try{ var s = JSON.parse(localStorage.getItem(MAP_KEY)||'{}'); s[F.assinatura] = NFI.map; localStorage.setItem(MAP_KEY, JSON.stringify(s)); }catch(e){} }
+    montarLinhasTab(); previa();
+  };
+  NFI.aba = function(a){ NFI.fonte.aba = a; prepararTabela(); previa(); };
+  NFI.regraPDF = function(r){ NFI.pdfRegra = r; montarLinhasPDF(); previa(); };
+
+  NFI.lancar = function(){
+    var sel = NFI.linhas.filter(function(l){ return l.marcado && (l.status==='ok' || l.status==='conf'); });
+    if(!sel.length) return;
+    var estouro = sel.filter(function(l){ return l.saldoApos<-0.004; }).length;
+    var tot = sel.reduce(function(s,l){ return s+l.valor; }, 0);
+    if(!confirm('Lançar '+sel.length+' nota(s), total '+U().brl(tot)+'?'+(estouro?'\n\n⚠ '+estouro+' nota(s) deixam o saldo do prestador negativo.':'')+'\n\nA importação pode ser desfeita depois em "Importar relatório".')) return;
+    var lote = 'L'+Date.now().toString(36), agora = new Date().toISOString(), base = U().novoId();
+    sel.forEach(function(l, k){
+      var x = refObra(l.oRef);
+      var it = {id:base+'_'+k, criadoEm:agora, reg:'nota', unidade:x.un, obraId:String(x.o.id), obra:x.o.nome, prest:nomeFinal(l), numero:String(l.numero).trim(),
+        data:l.data || agora.slice(0,10), valor:l.valor, desc:l.desc||'', obs:'Importado de '+NFI.arq+' · lote '+lote, sync:false};
+      NF.db.itens.push(it); U().enviar(it);
+    });
+    U().salvarLocal();
+    NFI.fechar(); if(typeof NF.render==='function') NF.render();
+    mostrarNotify('n-ok','ok','📥 '+sel.length+' nota(s) importada(s) — '+U().brl(tot)+'. Saldos atualizados.');
+  };
+  NFI.desfazer = function(lote){
+    var its = NF.db.itens.filter(function(i){ return (i.obs||'').indexOf('· lote '+lote)>=0; });
+    if(!its.length || !confirm('Desfazer a importação? '+its.length+' nota(s) serão excluídas e os valores voltam ao saldo.')) return;
+    var ids = {}; its.forEach(function(i){ ids[i.id] = 1; if(i.sync || NF.remoto){ NF.db.excluidos.push(i.id); U().enviarExclusao(i.id); } });
+    NF.db.itens = NF.db.itens.filter(function(i){ return !ids[i.id]; });
+    U().salvarLocal(); NF.render(); NFI.inicio();
+    mostrarNotify('n-ok','ok','↩ Importação desfeita ('+its.length+' nota(s)).');
+  };
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   COMPLEMENTO v6 — LOGIN, PERFIS, USUÁRIOS E ANEXOS PRIVADOS
+   Ativa sozinho quando o Apps Script é v6 e já existem usuários.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var KEY = 'unimed-obras-sessao';
+  var NIV = {leitura:1, assistente:2, coordenador:3, gestor:4};
+  var PERFIS = {
+    leitura:     'Só visualiza obras, orçamentos, notas e relatórios',
+    assistente:  'Lança e edita tudo (obras, prestadores, orçamentos, avanço, notas, anexos, exclusões) — não aprova',
+    coordenador: 'Tudo do assistente + aprova/reabre orçamentos até a alçada',
+    gestor:      'Tudo + aprova orçamentos de qualquer valor'
+  };
+  function brl(v){ return 'R$ '+(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  var AUTH = window.AUTH = {token:null, usuario:null, exp:0, ativo:false, exige:false};
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return typeof escH==='function' ? escH(s) : String(s==null?'':s); }
+  var _fetch = window.fetch.bind(window);
+
+  function ler(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || 'null');
+      // Com "manter conectado" o servidor renova a sessão; ele é quem decide se ainda vale
+      if(s && s.token && (s.exp > Date.now() || localStorage.getItem(KEY))){ AUTH.token = s.token; AUTH.usuario = s.usuario; AUTH.exp = s.exp; AUTH._lembrar = !!localStorage.getItem(KEY); }
+    }catch(e){}
+  }
+  function gravar(){
+    var s = JSON.stringify({token:AUTH.token, usuario:AUTH.usuario, exp:AUTH.exp});
+    try{ localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); (AUTH._lembrar ? localStorage : sessionStorage).setItem(KEY, s); }catch(e){}
+  }
+  function limpar(){ AUTH.token = null; try{ localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); }catch(e){} }
+  AUTH.pode = function(perfil){ if(!AUTH.ativo) return true; return !!AUTH.usuario && (NIV[AUTH.usuario.perfil]||0) >= NIV[perfil]; };
+  // Alçada: coordenador até o limite; gestor sem limite (o servidor confere de novo)
+  AUTH.podeAprovar = function(valor){
+    if(!AUTH.ativo) return true;
+    var u = AUTH.usuario; if(!u) return false;
+    if(u.perfil==='gestor') return true;
+    if(u.perfil==='coordenador') return (+valor||0) <= (+u.alcada||2000) + 0.004;
+    return false;
+  };
+  AUTH.api = function(params){
+    return _fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams(Object.assign({token:AUTH.token||''}, params))})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d && d.codigo==='AUTH'){ AUTH.pedirLogin(d.msg); throw new Error(d.msg); } return d; });
+  };
+
+  // ── token em todas as chamadas ao Apps Script ─────────────────
+  window.fetch = function(input, init){
+    try{
+      var url = typeof input==='string' ? input : (input && input.url);
+      if(AUTH.token && typeof SCRIPT_URL!=='undefined' && SCRIPT_URL && url && url.indexOf(SCRIPT_URL)===0){
+        init = init || {};
+        if(init.method && String(init.method).toUpperCase()==='POST'){
+          if(init.body instanceof URLSearchParams){ if(!init.body.has('token')) init.body.append('token', AUTH.token); }
+          else if(typeof init.body==='string' && init.body.indexOf('token=')<0) init.body += (init.body?'&':'')+'token='+encodeURIComponent(AUTH.token);
+        } else if(typeof input==='string' && input.indexOf('token=')<0){
+          input += (input.indexOf('?')>=0 ? '&' : '?')+'token='+encodeURIComponent(AUTH.token);
+        }
+      }
+    }catch(e){}
+    return _fetch(input, init);
+  };
+  function envolverGs(){
+    if(typeof gsFetch!=='function') return setTimeout(envolverGs, 50);
+    var orig = gsFetch;
+    window.gsFetch = gsFetch = function(url, params, cb){
+      params = Object.assign({}, params||{});
+      if(AUTH.token) params.token = AUTH.token;
+      return orig(url, params, function(err, data){
+        if(!err && data && data.codigo==='AUTH'){ AUTH.pedirLogin(data.msg); return cb(new Error('AUTH'), null); }
+        cb(err, data);
+      });
+    };
+  }
+
+  // ── telas ─────────────────────────────────────────────────────
+  function overlay(html){
+    var ov = $('au-ov');
+    if(!ov){ ov = document.createElement('div'); ov.id = 'au-ov'; ov.className = 'au-ov'; document.body.appendChild(ov); }
+    ov.innerHTML = '<div class="au-box">'+html+'</div>'; ov.classList.add('show');
+    var f = ov.querySelector('input'); if(f) setTimeout(function(){ f.focus(); }, 50);
+    ov.querySelectorAll('input').forEach(function(i){ i.addEventListener('keydown', function(e){ if(e.key==='Enter'){ var b = ov.querySelector('.btn-g'); if(b) b.click(); } }); });
+  }
+  function fecharOverlay(){ var ov = $('au-ov'); if(ov) ov.classList.remove('show'); }
+  function erro(msg){ var e = $('au-err'); if(e){ e.textContent = msg; e.classList.add('show'); } }
+  function telaLogin(msg){
+    var ovAtual = $('au-ov');
+    if($('au-login') && ovAtual && ovAtual.classList.contains('show')) { if(msg) erro(msg); return; }
+    overlay('<div id="au-login"></div><div style="font-size:28px;margin-bottom:6px">🏗️</div><h2>Unimed Obras</h2><p>Entre com seu usuário para continuar.</p>'+
+      '<div class="au-err'+(msg?' show':'')+'" id="au-err">'+esc(msg||'')+'</div>'+
+      '<div class="fld"><label>Usuário</label><input type="text" id="au-u" autocomplete="username" autocapitalize="off"></div>'+
+      '<div class="fld"><label>Senha</label><input type="password" id="au-s" autocomplete="current-password"></div>'+
+      '<label class="au-chk"><input type="checkbox" id="au-l" checked> Manter conectado neste computador</label>'+
+      '<button class="btn-g" onclick="AUTH.entrar()">Entrar</button>'+
+      '<p style="margin:14px 0 0;text-align:center">Esqueceu a senha? Peça ao administrador para resetar.</p>');
+  }
+  AUTH.entrar = function(){
+    var u = $('au-u').value.trim(), s = $('au-s').value, l = $('au-l').checked;
+    if(!u || !s) return erro('Informe usuário e senha.');
+    var btn = document.querySelector('#au-ov .btn-g'); btn.disabled = true; btn.textContent = 'Entrando...';
+    _fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams({tipo:'login', login:u, senha:s, lembrar:String(l)})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        btn.disabled = false; btn.textContent = 'Entrar';
+        if(!d || d.status!=='ok') return erro((d && d.msg) || 'Não foi possível entrar.');
+        AUTH.token = d.token; AUTH.usuario = d.usuario; AUTH.exp = d.expira; AUTH._lembrar = l; gravar();
+        if(d.usuario.trocarSenha) telaSenha(true); else concluir();
+      })
+      .catch(function(){ btn.disabled = false; btn.textContent = 'Entrar'; erro('Sem conexão com o servidor. Tente novamente.'); });
+  };
+  function telaSenha(obrig){
+    overlay('<div style="font-size:26px;margin-bottom:6px">🔑</div><h2>'+(obrig?'Crie sua senha':'Trocar senha')+'</h2><p>'+(obrig?'Primeiro acesso ou senha resetada: defina uma senha pessoal.':'Mínimo 8 caracteres, com letras e números.')+'</p>'+
+      '<div class="au-err" id="au-err"></div>'+
+      '<div class="fld"><label>'+(obrig?'Senha provisória':'Senha atual')+'</label><input type="password" id="au-a" autocomplete="current-password"></div>'+
+      '<div class="fld"><label>Nova senha</label><input type="password" id="au-n" autocomplete="new-password"></div>'+
+      '<div class="fld"><label>Repita a nova senha</label><input type="password" id="au-c" autocomplete="new-password"></div>'+
+      '<button class="btn-g" onclick="AUTH.salvarSenha('+(obrig?1:0)+')">Salvar senha</button>'+
+      (obrig ? '' : '<button class="btn-s" style="width:100%;margin-top:8px;justify-content:center" onclick="AUTH.fechar()">Cancelar</button>'));
+  }
+  AUTH.fechar = fecharOverlay;
+  AUTH.salvarSenha = function(obrig){
+    var a = $('au-a').value, n = $('au-n').value, c = $('au-c').value;
+    if(n !== c) return erro('As senhas novas não conferem.');
+    if(n.length < 8 || !/[A-Za-z]/.test(n) || !/\d/.test(n)) return erro('A senha precisa de 8+ caracteres, com letras e números.');
+    AUTH.api({tipo:'trocar_senha', atual:a, nova:n}).then(function(d){
+      if(d.status!=='ok') return erro(d.msg || 'Erro ao trocar a senha.');
+      AUTH.usuario.trocarSenha = false; gravar();
+      if(obrig) concluir(); else { fecharOverlay(); mostrarNotify('n-ok','ok','🔑 Senha alterada.'); }
+    }).catch(function(e){ erro(e.message || 'Sem conexão.'); });
+  };
+  AUTH.pedirLogin = function(msg){
+    if(!AUTH.ativo) return;
+    limpar(); telaLogin(msg || 'Sua sessão expirou. Entre novamente.');
+  };
+  AUTH.sair = function(){
+    var t = AUTH.token;
+    if(t) _fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams({tipo:'logout', token:t})}).catch(function(){});
+    limpar(); AUTH.usuario = null; aplicar(); telaLogin();
+  };
+  function concluir(){
+    fecharOverlay(); aplicar();
+    if(typeof _syncPausadoAte!=='undefined') _syncPausadoAte = 0;
+    if(typeof carregarDoSheets==='function') carregarDoSheets();
+    if(window.NF && NF.carregarRemoto) setTimeout(NF.carregarRemoto, 800);
+    if(typeof _filaReenvio!=='undefined' && _filaReenvio.length && !_enviando) _processarFila();
+    mostrarNotify('n-ok','ok','👋 Olá, '+AUTH.usuario.nome.split(' ')[0]+'!');
+  }
+
+  // ── barra superior, aviso de perfil e menu ────────────────────
+  function aplicar(){
+    var acts = document.querySelector('.topbar .tp-actions');
+    var chip = $('au-chip');
+    if(!AUTH.ativo || !AUTH.usuario){ if(chip) chip.remove(); var r0 = $('au-ro'); if(r0) r0.remove(); navUsuarios(false); return; }
+    if(acts && !chip){ chip = document.createElement('div'); chip.id = 'au-chip'; chip.className = 'au-chip'; acts.appendChild(chip); }
+    if(chip){
+      var u = AUTH.usuario;
+      chip.innerHTML = '👤 <b>'+esc(u.nome)+'</b><span class="pf" title="'+esc(PERFIS[u.perfil]||'')+'">'+esc(u.perfil)+(u.perfil==='coordenador'?' · até '+brl(u.alcada):'')+(u.admin?' · admin':'')+'</span> ▾<div class="au-menu" id="au-menu">'+
+        '<button onclick="AUTH.trocarSenha()">🔑 Trocar minha senha</button>'+
+        (u.admin ? '<button onclick="navMenu(\'usuarios\')">👥 Usuários e acessos</button>' : '')+
+        '<button onclick="AUTH.sair()">🚪 Sair</button></div>';
+      chip.onclick = function(e){ e.stopPropagation(); $('au-menu').classList.toggle('show'); };
+    }
+    var ro = $('au-ro'), main = document.querySelector('.topbar');
+    if(AUTH.usuario.perfil==='leitura'){
+      if(!ro && main){ ro = document.createElement('div'); ro.id = 'au-ro'; ro.className = 'au-ro'; ro.textContent = '👁 Perfil somente leitura — você pode consultar tudo, mas alterações não são salvas.'; main.parentNode.insertBefore(ro, main.nextSibling); }
+    } else if(ro) ro.remove();
+    navUsuarios(!!AUTH.usuario.admin);
+  }
+  document.addEventListener('click', function(){ var m = $('au-menu'); if(m) m.classList.remove('show'); });
+  AUTH.trocarSenha = function(){ telaSenha(false); };
+
+  // ── aprovar/reabrir conforme a alçada (o servidor também bloqueia) ──
+  function protegerAcoes(){
+    ['aprovarOrcId','reabrirOrcId'].forEach(function(fn){
+      var o = window[fn]; if(typeof o!=='function' || o._protegido) return;
+      var w = function(id){
+        var orc = (state.orcs[state.unit]||[]).find(function(q){ return String(q.id)===String(id); });
+        var v = orc ? (+orc.valor||0) : 0;
+        if(!AUTH.podeAprovar(v)){
+          var u = AUTH.usuario||{};
+          mostrarNotify('n-warn','warn', u.perfil==='coordenador'
+            ? '🔒 '+brl(v)+' está acima da sua alçada ('+brl(u.alcada)+'). Este orçamento precisa ser aprovado pelo gestor.'
+            : '🔒 Seu perfil ('+(u.perfil||'—')+') não aprova orçamentos. Encaminhe ao coordenador (até '+brl(u.alcada||2000)+') ou ao gestor.');
+          return;
+        }
+        return o.apply(this, arguments);
+      };
+      w._protegido = true; window[fn] = w;
+    });
+  }
+
+  // ── anexos privados: abre pelo sistema ────────────────────────
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href*="drive.google.com"]') : null;
+    if(!a || !AUTH.ativo || !AUTH.token) return;
+    var m = a.href.match(/\/d\/([-\w]{20,})/) || a.href.match(/[?&]id=([-\w]{20,})/); if(!m) return;
+    e.preventDefault(); e.stopPropagation();
+    var nome = a.getAttribute('title') || a.textContent.replace(/^📄\s*/,'') || 'arquivo';
+    var win = window.open('', '_blank');
+    if(win) win.document.write('<title>'+esc(nome)+'</title><p style="font:14px sans-serif;padding:24px;color:#555">⏳ Abrindo '+esc(nome)+'...</p>');
+    AUTH.api({tipo:'baixar_arquivo', fileId:m[1]}).then(function(d){
+      if(!d || d.status!=='ok') throw new Error((d && d.msg) || 'erro');
+      var bin = atob(d.base64), arr = new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], {type:d.mime||'application/octet-stream'}));
+      if(win){
+        win.document.open();
+        win.document.write('<title>'+esc(d.nome)+'</title><body style="margin:0;font:13px sans-serif"><div style="padding:8px 12px;background:#00843D;color:#fff;display:flex;gap:12px;align-items:center">📄 '+esc(d.nome)+
+          '<a href="'+url+'" download="'+esc(d.nome)+'" style="margin-left:auto;color:#fff;font-weight:bold">⬇ Baixar</a></div>'+
+          '<iframe src="'+url+'" style="border:0;width:100%;height:calc(100vh - 36px)"></iframe></body>');
+        win.document.close();
+      } else { var x = document.createElement('a'); x.href = url; x.download = d.nome; x.click(); }
+    }).catch(function(err){ if(win) win.close(); mostrarNotify('n-err','err','❌ Não foi possível abrir o arquivo: '+err.message); });
+  }, true);
+
+  // ── página Usuários (admin) ───────────────────────────────────
+  function navUsuarios(mostrar){
+    var b = document.querySelector('.nav-item[data-pg="usuarios"]');
+    if(!b){
+      var ref = document.querySelector('.nav-item[data-pg="estatisticas"]'); if(!ref) return;
+      b = document.createElement('button'); b.className = 'nav-item'; b.setAttribute('data-pg','usuarios');
+      b.setAttribute('onclick',"navMenu('usuarios')"); b.innerHTML = '<span class="ni">👥</span><span>Usuários</span>';
+      ref.parentNode.insertBefore(b, ref.nextSibling);
+    }
+    b.style.display = mostrar ? '' : 'none';
+    if(!$('pg-usuarios')){
+      var ancora = $('pg-notas') || document.querySelector('.pg');
+      var pg = document.createElement('div'); pg.id = 'pg-usuarios'; pg.className = 'pg';
+      ancora.parentNode.appendChild(pg);
+    }
+  }
+  AUTH.renderUsuarios = function(prov){
+    var pg = $('pg-usuarios'); if(!pg) return;
+    if(!(AUTH.usuario && AUTH.usuario.admin)){ pg.innerHTML = '<div class="card">🔒 Somente administradores.</div>'; return; }
+    pg.innerHTML = '<div class="card"><div class="nfi-load">⏳ Carregando usuários...</div></div>';
+    AUTH.api({tipo:'usuarios_listar'}).then(function(d){
+      if(d.status!=='ok') throw new Error(d.msg);
+      var opts = function(sel){ return Object.keys(PERFIS).map(function(p){ return '<option value="'+p+'"'+(p===sel?' selected':'')+'>'+p+'</option>'; }).join(''); };
+      AUTH._alcada = d.alcada;
+      pg.innerHTML = (prov ? '<div class="au-prov">✅ Envie para <b>'+esc(prov.login)+'</b>: usuário <code>'+esc(prov.login)+'</code> · senha provisória <code>'+esc(prov.senha)+'</code><br><span style="font-size:11.5px;color:var(--txt3)">Ela não aparece de novo. No primeiro acesso o sistema pede uma senha pessoal.</span></div>' : '')+
+        '<div class="card"><div class="sec-t">Novo usuário</div><div class="form-g3">'+
+        '<div class="fld"><label>Usuário (login) *</label><input type="text" id="au-nl" placeholder="ex.: matheus ou nome@unimed..." autocapitalize="off"></div>'+
+        '<div class="fld"><label>Nome *</label><input type="text" id="au-nn" placeholder="Nome completo"></div>'+
+        '<div class="fld"><label>Perfil</label><select id="au-np">'+opts('assistente')+'</select><label style="display:flex;align-items:center;gap:6px;margin-top:8px;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--txt2);cursor:pointer"><input type="checkbox" id="au-nadm" style="width:auto;margin:0"> Também é admin (gerencia usuários)</label></div></div>'+
+        '<button class="btn-g" onclick="AUTH.criarUsuario()">➕ Criar e gerar senha provisória</button></div>'+
+        '<div class="card"><div class="sec-t">Usuários <span>'+d.usuarios.length+' cadastrado(s)</span></div><div class="tbl-wrap"><table class="est-tb au-tb"><thead><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th title="Gerencia usuários">Admin</th><th>Ativo</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>'+
+        d.usuarios.map(function(u, i){
+          return '<tr><td><b>'+esc(u.login)+'</b></td><td><input type="text" id="au-n'+i+'" value="'+esc(u.nome)+'" style="font-size:12px;padding:4px 6px;min-width:160px"></td>'+
+            '<td><select id="au-p'+i+'">'+opts(u.perfil)+'</select></td><td><input type="checkbox" id="au-m'+i+'"'+(u.admin?' checked':'')+'></td><td><input type="checkbox" id="au-a'+i+'"'+(u.ativo?' checked':'')+'></td>'+
+            '<td>'+(u.bloqueado?'<span class="bdg bdg-r">Bloqueado 15 min</span> ':'')+(u.trocarSenha?'<span class="bdg bdg-o">Aguardando 1º acesso</span>':(u.ativo?'<span class="bdg bdg-g">OK</span>':'<span class="bdg bdg-gray">Desativado</span>'))+'</td>'+
+            '<td style="font-size:11.5px">'+esc(u.ultimoAcesso||'—')+'</td>'+
+            '<td><button class="btn-sm-g" style="padding:4px 10px;font-size:11px" onclick="AUTH.salvarUsuario('+i+',\''+esc(u.login).replace(/'/g,"\\'")+'\')">💾 Salvar</button> '+
+            '<button class="btn-sm-s" style="padding:4px 10px;font-size:11px" onclick="AUTH.resetar(\''+esc(u.login).replace(/'/g,"\\'")+'\')">🔑 Resetar senha</button></td></tr>';
+        }).join('')+'</tbody></table></div></div>'+
+        '<div class="card"><div class="sec-t">Alçada de aprovação</div><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">'+
+        '<div class="fld" style="margin:0"><label>Coordenador aprova até (R$, por orçamento)</label><input type="text" id="au-alc" inputmode="decimal" value="'+String(d.alcada).replace('.',',')+'" style="width:180px"></div>'+
+        '<button class="btn-sm-g" style="padding:8px 14px" onclick="AUTH.salvarAlcada()">💾 Salvar alçada</button>'+
+        '<div style="font-size:12px;color:var(--txt3)">Acima desse valor, só o <b>gestor</b> aprova. Alterar o valor de um orçamento já aprovado também exige essa alçada.</div></div></div>'+
+        '<div class="card"><div class="sec-t">Perfis</div><div style="font-size:12.5px;line-height:1.9">'+Object.keys(PERFIS).map(function(p){ return '<b style="display:inline-block;width:100px">'+p+'</b>'+PERFIS[p]+(p==='coordenador'?' ('+brl(d.alcada)+')':''); }).join('<br>')+
+        '<br><b style="display:inline-block;width:100px">+ admin</b>Marcação extra: cria usuários, reseta senhas e define a alçada (não aumenta o poder de aprovação)</div></div>';
+    }).catch(function(e){ pg.innerHTML = '<div class="card" style="color:var(--err)">❌ '+esc(e.message||'Erro ao carregar usuários')+'</div>'; });
+  };
+  AUTH.criarUsuario = function(){
+    var l = $('au-nl').value.trim().toLowerCase(), n = $('au-nn').value.trim(), p = $('au-np').value;
+    if(!l || !n) return mostrarNotify('n-warn','warn','⚠️ Informe usuário e nome.');
+    AUTH.api({tipo:'usuario_salvar', login:l, nome:n, perfil:p, ativo:'true', admin:String($('au-nadm').checked)}).then(function(d){
+      if(d.status!=='ok') return mostrarNotify('n-err','err','❌ '+d.msg);
+      AUTH.renderUsuarios(d.senhaProvisoria ? {login:l, senha:d.senhaProvisoria} : null);
+      if(!d.senhaProvisoria) mostrarNotify('n-ok','ok','💾 Usuário já existia — dados atualizados.');
+    });
+  };
+  AUTH.salvarUsuario = function(i, login){
+    AUTH.api({tipo:'usuario_salvar', login:login, nome:$('au-n'+i).value, perfil:$('au-p'+i).value, ativo:String($('au-a'+i).checked), admin:String($('au-m'+i).checked)}).then(function(d){
+      if(d.status!=='ok') return mostrarNotify('n-err','err','❌ '+d.msg);
+      mostrarNotify('n-ok','ok','💾 '+login+' atualizado.'); AUTH.renderUsuarios();
+    });
+  };
+  AUTH.salvarAlcada = function(){
+    var v = parseFloat(String($('au-alc').value).replace(/\./g,'').replace(',','.'));
+    if(!(v>0)) return mostrarNotify('n-warn','warn','⚠️ Informe um valor válido.');
+    if(!confirm('Coordenador passa a aprovar orçamentos de até '+brl(v)+'. Confirmar?')) return;
+    AUTH.api({tipo:'config_salvar', alcada:String(v)}).then(function(d){
+      if(d.status!=='ok') return mostrarNotify('n-err','err','❌ '+d.msg);
+      if(AUTH.usuario){ AUTH.usuario.alcada = d.alcada; gravar(); aplicar(); }
+      mostrarNotify('n-ok','ok','💾 Alçada do coordenador: '+brl(d.alcada)); AUTH.renderUsuarios();
+    });
+  };
+  AUTH.resetar = function(login){
+    if(!confirm('Gerar nova senha provisória para '+login+'? As sessões abertas dele serão encerradas.')) return;
+    AUTH.api({tipo:'usuario_resetar', login:login}).then(function(d){
+      if(d.status!=='ok') return mostrarNotify('n-err','err','❌ '+d.msg);
+      AUTH.renderUsuarios({login:login, senha:d.senhaProvisoria});
+    });
+  };
+
+  // ── inicialização ─────────────────────────────────────────────
+  function integrar(){
+    if(typeof renderPage!=='function' || typeof menuTitles==='undefined' || typeof SCRIPT_URL==='undefined'){ return setTimeout(integrar, 100); }
+    menuTitles.usuarios = 'Usuários e acessos';
+    var rp = renderPage;
+    window.renderPage = renderPage = function(){ rp.apply(this, arguments); if(state.menu==='usuarios') AUTH.renderUsuarios(); };
+    protegerAcoes();
+    iniciar();
+  }
+  function iniciar(){
+    if(!SCRIPT_URL) return;
+    gsFetch(SCRIPT_URL, {tipo:'ping', ts:Date.now()}, function(err, data){
+      if(err || !data){ if(!AUTH.ativo) setTimeout(iniciar, 8000); return; }
+      if((+data.versao||0) < 6 || (!data.temUsuarios && !data.exigeLogin)) return;   // servidor sem login configurado
+      AUTH.ativo = true; AUTH.exige = !!data.exigeLogin;
+      if(!AUTH.token) return telaLogin();
+      AUTH.api({tipo:'eu'}).then(function(d){
+        if(d && d.usuario){ AUTH.usuario = d.usuario; gravar(); aplicar(); if(d.usuario.trocarSenha) telaSenha(true); }
+        else AUTH.pedirLogin();
+      }).catch(function(){ aplicar(); });
+    });
+  }
+  ler(); envolverGs(); integrar();
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   STORYTELLING + ENCERRAMENTO AUTOMÁTICO DE OBRAS
+   • Painel: abre com a "mensagem principal" (o que está acontecendo),
+     a régua físico × tempo e as ações que pedem atenção — depois vêm
+     os números de contexto e o detalhe (fluxo: mensagem → contexto → ação).
+   • Relatório PDF: parágrafo de mensagem principal + próximos passos.
+   • Obra cujos prestadores chegam TODOS a 100% é concluída sozinha.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  function brl(v){ return typeof fmtVal==='function' ? fmtVal(v) : 'R$ '+(+v||0).toLocaleString('pt-BR'); }
+  function cmp(v){ return typeof fmtValCompact==='function' ? fmtValCompact(v) : brl(v); }
+  function esc(s){ return escH(s==null?'':String(s)); }
+  function pct(v){ return (Math.round(v*10)/10).toFixed(v<10?1:0).replace('.',',')+'%'; }
+  function plural(n, s, p){ return n+' '+(n===1?s:p); }
+  function lista(arr, max){ max = max||3; var a = arr.slice(0,max).map(function(x){ return '<b>'+esc(x)+'</b>'; }); var r = arr.length>max ? ' e mais '+(arr.length-max) : ''; return a.length>1 ? a.slice(0,-1).join(', ')+' e '+a[a.length-1]+r : (a[0]||'')+r; }
+  function dataBR(s){ var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(s||'')); return m ? new Date(+m[3], m[2]-1, +m[1]) : null; }
+  function executado(o){
+    return (o.prestadores||[]).length ? o.prestadores.reduce(function(a,p){ return a+parseBRL(p.valor)*Math.min(100, +p.pct||0)/100; }, 0) : (parseBRL(o.valor)||0)*pctObra(o)/100;
+  }
+  function contratado(o){ var c = custoTotalObra(o); return Math.max(c.contrato||0, c.prestadores||0); }
+
+  // ── análise de uma lista de obras {u, o} ──────────────────────
+  function analisar(itens){
+    var A = {ativas:[], fin:[], atr:[], risco:[], semAtual:[], prontas:[], faturaFrente:[], total:0, exe:0, tempoPond:0, pesoTempo:0};
+    var hoje = new Date();
+    itens.forEach(function(x){
+      var o = x.o, fin = _obraFinalizada(o), v = contratado(o), e = executado(o), p = _prazoObra(o);
+      if(fin){ A.fin.push(x); return; }
+      A.ativas.push(x); A.total += v; A.exe += e;
+      if(p.tempo!==null && v){ A.tempoPond += p.tempo*v; A.pesoTempo += v; }
+      if(p.nivel===3) A.atr.push({x:x, p:p});
+      else if(p.nivel===2) A.risco.push({x:x, p:p});
+      if((o.prestadores||[]).length && o.prestadores.every(function(pr){ return (+pr.pct||0)>=100; })) A.prontas.push(x);
+      var ult = (o.prestadores||[]).map(function(pr){ return dataBR(pr.ultimaAtualizacao); }).filter(Boolean).sort(function(a,b){ return b-a; })[0];
+      if(p.ini && p.ini < hoje && (!ult || (hoje-ult)/864e5 > 15)) A.semAtual.push({x:x, dias: ult ? Math.round((hoje-ult)/864e5) : null});
+      if(window.NF && NF.contratos){
+        var fat = NF.contratos(o, x.u).reduce(function(a,c){ return a+c.notas; }, 0);
+        if(fat > e*1.02 + 1) A.faturaFrente.push({x:x, fat:fat, exe:e});
+      }
+    });
+    A.pf = A.total ? A.exe/A.total*100 : 0;
+    A.pt = A.pesoTempo ? A.tempoPond/A.pesoTempo : null;
+    return A;
+  }
+  function orcPendentes(unids){
+    var r = {n:0, valor:0, gestor:0};
+    var lim = window.AUTH && AUTH.usuario && AUTH.usuario.alcada ? +AUTH.usuario.alcada : 2000;
+    unids.forEach(function(u){
+      var fin = {}; (state.obras[u]||[]).forEach(function(o){ if(_obraFinalizada(o)) fin[o.nome] = 1; });
+      var segs = {};
+      (state.orcs[u]||[]).forEach(function(q){ if(fin[q.obra]) return; var k = q.obra+'|'+(q.segmento||'Geral'); (segs[k] = segs[k]||[]).push(q); });
+      Object.keys(segs).forEach(function(k){
+        if(segs[k].some(function(q){ return q.aprovado; })) return;
+        r.n++; var menor = Math.min.apply(null, segs[k].map(_orcVal).filter(function(v){ return v>0; }).concat([Infinity]));
+        if(isFinite(menor)){ r.valor += menor; if(menor > lim) r.gestor++; }
+      });
+    });
+    return r;
+  }
+
+  // ── PAINEL ────────────────────────────────────────────────────
+  function historiaPainel(){
+    var u = state.unit, obras = state.obras[u]||[];
+    if(!obras.length) return '';
+    var A = analisar(obras.map(function(o){ return {u:u, o:o}; })), P = orcPendentes([u]);
+    var tom = A.atr.length ? 'bad' : (A.risco.length || A.faturaFrente.length || A.semAtual.length) ? 'warn' : 'good';
+    var pill = {bad:'Exige ação', warn:'Atenção', good:'Em dia'}[tom];
+    var head, sub = [];
+    if(!A.ativas.length) head = 'Todas as <em>'+obras.length+'</em> obras de '+esc(u)+' estão concluídas.';
+    else {
+      head = esc(u)+' tem <em>'+plural(A.ativas.length,'obra','obras')+' em andamento</em>';
+      head += A.atr.length ? ', <em class="r">'+plural(A.atr.length,'atrasada','atrasadas')+'</em>.' : (A.risco.length ? ', '+A.risco.length+' com risco de atraso.' : ', todas dentro do prazo.');
+      sub.push(pct(A.pf)+' do valor contratado já foi executado ('+cmp(A.exe)+' de '+cmp(A.total)+')'+
+        (A.pt!==null ? (A.pf+5 < A.pt ? ', <b>abaixo</b> dos '+pct(A.pt)+' de tempo já decorrido' : (A.pf > A.pt+5 ? ', <b>à frente</b> do tempo decorrido ('+pct(A.pt)+')' : ', em linha com o tempo decorrido ('+pct(A.pt)+')')) : '')+'.');
+      if(A.fin.length) sub.push(plural(A.fin.length,'obra concluída','obras concluídas')+' no histórico.');
+    }
+    var acts = [];
+    A.atr.sort(function(a,b){ return a.p.dias-b.p.dias; });
+    if(A.atr.length) acts.push(['bad','⛔', plural(A.atr.length,'obra atrasada','obras atrasadas'), 'Maior atraso: '+esc(A.atr[0].x.o.nome)+' ('+Math.abs(A.atr[0].p.dias)+' dias). Replaneje com os prestadores.', "navSub('atualizar','andamento')"]);
+    if(A.risco.length) acts.push(['warn','⚠', plural(A.risco.length,'obra em risco','obras em risco')+' de atraso', 'Avanço físico abaixo de 80% do tempo decorrido: '+A.risco.slice(0,2).map(function(r){ return esc(r.x.o.nome); }).join(', ')+'.', "navSub('atualizar','andamento')"]);
+    if(A.faturaFrente.length) acts.push(['bad','💳', 'Faturamento à frente da execução', A.faturaFrente.map(function(f){ return esc(f.x.o.nome)+': '+cmp(f.fat)+' faturado × '+cmp(f.exe)+' executado'; }).slice(0,2).join('; ')+'. Confira antes de pagar.', "navMenu('notas')"]);
+    if(P.n) acts.push([P.gestor?'warn':'good','🧾', plural(P.n,'cotação aguardando','cotações aguardando')+' decisão', (P.gestor ? P.gestor+' acima da alçada do coordenador ('+(P.gestor===1?'precisa':'precisam')+' do gestor). ' : '')+'Menor proposta somada: '+cmp(P.valor)+'.', "navSub('orcamentos','pend')"]);
+    if(A.semAtual.length) acts.push(['warn','🕒', plural(A.semAtual.length,'obra sem atualização','obras sem atualização')+' há +15 dias', A.semAtual.slice(0,2).map(function(s){ return esc(s.x.o.nome)+(s.dias?' ('+s.dias+' dias)':' (nunca atualizada)'); }).join(', ')+'.', "navSub('atualizar','andamento')"]);
+    var h = '<div class="st-card '+tom+'"><div class="st-kick">Mensagem principal <span class="pill">'+pill+'</span></div>'+
+      '<div class="st-head">'+head+'</div>'+(sub.length?'<div class="st-sub">'+sub.join(' ')+'</div>':'');
+    if(A.ativas.length && A.total){
+      h += '<div class="st-prog"><div class="st-bar" title="Executado '+pct(A.pf)+(A.pt!==null?' · tempo decorrido '+pct(A.pt):'')+'"><i style="width:'+Math.min(100,A.pf)+'%"></i>'+(A.pt!==null?'<b style="left:'+Math.min(99.5,A.pt)+'%"></b>':'')+'</div>'+
+        '<div class="st-leg"><span>Executado '+pct(A.pf)+'</span>'+(A.pt!==null?'<span class="t">Tempo decorrido '+pct(A.pt)+'</span>':'')+'</div></div>';
+    }
+    h += acts.length ? '<div class="st-acts">'+acts.slice(0,5).map(function(a){ return '<button class="st-act '+a[0]+'" onclick="'+a[4]+'"><span class="ic">'+a[1]+'</span><span><b>'+a[2]+'</b><small>'+a[3]+'</small></span></button>'; }).join('')+'</div>'
+                      : (A.ativas.length ? '<div class="st-ok">✔ Nada pendente: prazos, cotações e atualizações em dia.</div>' : '');
+    return h+'</div><div class="st-sec">Números da unidade</div>';
+  }
+  function injetarPainel(){
+    var pg = document.getElementById('pg-dashboard'); if(!pg || state.menu!=='dashboard') return;
+    var ant = pg.querySelector('.st-card'); if(ant){ var s = ant.nextElementSibling; ant.remove(); if(s && s.classList.contains('st-sec')) s.remove(); }
+    var banner = pg.querySelector('.custo-total-card'); if(!banner) return;
+    try{ banner.insertAdjacentHTML('afterend', historiaPainel()); }catch(e){ console.warn('[história]', e); }
+  }
+
+  // ── RELATÓRIO PDF: mensagem principal ─────────────────────────
+  window._relHistoria = function(dados, tot, cnt, nm, sel){
+    var A = analisar(sel), P = orcPendentes(_relUnidades());
+    var frases = [];
+    frases.push('Este relatório cobre <b>'+plural(sel.length,'obra','obras')+'</b> ('+esc(_relUnidTxt())+'): '+cnt.and+' em andamento e '+plural(cnt.fin,'finalizada','finalizadas')+'.');
+    if(tot.valor) frases.push('O valor total soma <b>'+brl(tot.valor)+'</b>, dos quais cerca de <b>'+pct(tot.exe/tot.valor*100)+'</b> já foram executados, restando '+brl(Math.max(0,tot.valor-tot.exe))+'.');
+    if(A.atr.length){ A.atr.sort(function(a,b){ return a.p.dias-b.p.dias; }); frases.push('<span style="color:#B91C1C"><b>'+plural(A.atr.length,'obra está','obras estão')+' com o prazo vencido</b></span>: '+lista(A.atr.map(function(a){ return nm(a.x)+' ('+Math.abs(a.p.dias)+' dias)'; }))+'.'); }
+    if(A.risco.length) frases.push('<b>'+plural(A.risco.length,'obra apresenta','obras apresentam')+' risco de atraso</b>, com avanço físico abaixo do ritmo do cronograma: '+lista(A.risco.map(function(r){ return nm(r.x); }))+'.');
+    if(!A.atr.length && !A.risco.length && cnt.and) frases.push('As obras em andamento estão dentro do prazo.');
+    if(tot.aprov) frases.push('As cotações aprovadas somam '+brl(tot.aprov)+(tot.econ>0 ? ' e geraram <b>economia de '+brl(tot.econ)+'</b> frente às maiores propostas.' : '.'));
+    var passos = [];
+    if(A.atr.length) passos.push('Replanejar com os prestadores o prazo de '+lista(A.atr.map(function(a){ return nm(a.x); }), 2)+' e registrar o motivo do atraso.');
+    if(A.risco.length) passos.push('Acompanhar semanalmente o avanço de '+lista(A.risco.map(function(r){ return nm(r.x); }), 2)+'.');
+    if(A.faturaFrente.length) passos.push('Conferir as notas de '+lista(A.faturaFrente.map(function(f){ return nm(f.x); }), 2)+': faturamento acima do executado.');
+    if(P.n) passos.push('Decidir '+plural(P.n,'cotação pendente','cotações pendentes')+(P.gestor?' ('+P.gestor+(P.gestor===1?' depende':' dependem')+' do gestor, acima da alçada)':'')+'.');
+    if(A.semAtual.length) passos.push('Atualizar o avanço de '+plural(A.semAtual.length,'obra','obras')+' sem registro há mais de 15 dias.');
+    var cor = A.atr.length ? '#DC2626' : (A.risco.length||A.faturaFrente.length) ? '#D97706' : '#00843D';
+    return '<style>.hist{border:1px solid #E5E7EB;border-left:5px solid '+cor+';border-radius:10px;padding:14px 18px;margin:0 0 6px;background:#FCFDFC}.hist .k{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;font-weight:700;border:none;padding:0}.hist p{font-size:12.5px;line-height:1.6;margin-top:6px;color:#1F2937}.hist ol{margin:8px 0 0 18px;font-size:12px;line-height:1.6;color:#1F2937}.hist .pp{font-size:10px;font-weight:700;color:#004D23;margin-top:10px;text-transform:uppercase;letter-spacing:.06em}</style>'+
+      '<div class="hist"><div class="k">Mensagem principal</div><p>'+frases.join(' ')+'</p>'+
+      (passos.length ? '<div class="pp">Próximos passos</div><ol>'+passos.map(function(p){ return '<li>'+p+'</li>'; }).join('')+'</ol>' : '')+'</div>';
+  };
+
+  // ── ENCERRAMENTO AUTOMÁTICO ───────────────────────────────────
+  var _tratadas = {};
+  function prontaParaConcluir(o){ return o && !_obraFinalizada(o) && (o.prestadores||[]).length>0 && o.prestadores.every(function(p){ return (+p.pct||0) >= 100; }); }
+  function concluirAuto(o, u, silencioso){
+    if(!prontaParaConcluir(o) || _tratadas[u+'|'+o.id]) return false;
+    if(window.AUTH && AUTH.ativo && !AUTH.pode('assistente')) return false;   // perfil leitura não grava
+    _tratadas[u+'|'+o.id] = 1;
+    var hoje = new Date().toLocaleDateString('pt-BR');
+    o.status = 'Concluída'; o.pct = 100; o.dataConclusao = o.dataConclusao || hoje;
+    o.ocorrencias = o.ocorrencias || [];
+    o.ocorrencias.push(hoje+'|Conclusão|Obra finalizada automaticamente: '+plural(o.prestadores.length,'prestador chegou','prestadores chegaram')+' a 100%.');
+    saveLocal();
+    enviarSheets({tipo:'atualizacao', id:String(o.id), unidade:u, nome:o.nome, pct:100, status:'Concluída', atividade:o.atividade||'', ocorrencias:JSON.stringify(o.ocorrencias)});
+    if(!silencioso) mostrarNotify('n-ok','ok','🏁 "'+o.nome+'" concluída automaticamente: todos os prestadores chegaram a 100%. Movida para Finalizadas.');
+    return true;
+  }
+  function varrer(silencioso){
+    var n = 0;
+    Object.keys(state.obras||{}).forEach(function(u){ (state.obras[u]||[]).forEach(function(o){ if(concluirAuto(o, u, true)) n++; }); });
+    if(n){
+      mostrarNotify('n-ok','ok','🏁 '+plural(n,'obra concluída','obras concluídas')+' automaticamente (todos os prestadores em 100%).');
+      if(typeof _atualizarContadoresNav==='function') _atualizarContadoresNav();
+    }
+    return n;
+  }
+  window.concluirObrasProntas = varrer;
+
+  // ── integração não invasiva ───────────────────────────────────
+  function integrar(){
+    if(typeof renderPage!=='function' || typeof enviarSheets!=='function' || typeof state==='undefined'){ return setTimeout(integrar, 100); }
+    var env = enviarSheets;
+    window.enviarSheets = enviarSheets = function(d, cb){
+      env.apply(this, arguments);
+      if(d && d.tipo==='prestador') setTimeout(function(){
+        var o = (typeof _obraPor==='function') ? _obraPor(d.unidade, d.obraId, d.obra) : null;
+        if(o && concluirAuto(o, d.unidade)){ if(typeof renderPage==='function') renderPage(); if(typeof _atualizarContadoresNav==='function') _atualizarContadoresNav(); }
+      }, 60);
+    };
+    var rp = renderPage;
+    var _varrido = 0;
+    window.renderPage = renderPage = function(){
+      rp.apply(this, arguments);
+      // obras que já estavam com todos os prestadores em 100% (uma vez por minuto)
+      var nObras = Object.keys(state.obras||{}).reduce(function(t,u){ return t+(state.obras[u]||[]).length; }, 0);
+      if(nObras && Date.now()-_varrido > 60000 && (!window.AUTH || !AUTH.ativo || AUTH.usuario)){ _varrido = Date.now(); if(varrer()) { rp.apply(this, arguments); } }
+      injetarPainel();
+    };
+    if(state.menu==='dashboard') injetarPainel();
+  }
+  integrar();
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   MODO HÍBRIDO — Google Sheets (dados) + PASTA DA REDE (anexos + cópia)
+   • Dados continuam no Google Sheets/Apps Script: abrem no tablet/celular.
+   • No computador (Chrome/Edge) com a pasta conectada:
+       - anexos dos orçamentos são gravados na pasta: anexos/<obra>/<arquivo>
+       - uma cópia JSON de tudo é mantida em obras/ orcamentos/ notas/
+         (backup + Power Query no Excel), atualizada a cada sincronização
+   • Sem pasta (tablet): anexos novos vão para o Google Drive, como antes,
+     e podem ser trazidos para a pasta depois (botão "Trazer anexos do Drive").
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var HOST = 'https://pasta.local/';
+  var ESP = window.ESPELHO = {dir:null, ok:false, nome:'', estado:'sem-pasta', ultimo:null, cache:{}, prev:{}};
+  var suporta = !!window.showDirectoryPicker;
+  var _fetchBase = window.fetch.bind(window);
+
+  // ── utilidades de arquivo (com novas tentativas p/ pasta sincronizada) ──
+  function esperar(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function tentar(fn, n){ return fn().catch(function(e){ if(e && e.name==='NotFoundError') throw e; if(n<=1) throw e; return esperar(250).then(function(){ return tentar(fn, n-1); }); }); }
+  function san(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\- ]+/g,'_').replace(/\s+/g,' ').trim().slice(0,90) || 'sem-nome'; }
+  function arq(id){ return san(id).replace(/ /g,'_')+'.json'; }
+  function dir(cam, criar){ return cam.split('/').filter(Boolean).reduce(function(p, n){ return p.then(function(d){ return d.getDirectoryHandle(n, {create:criar!==false}); }); }, Promise.resolve(ESP.dir)); }
+  function gravar(d, nome, conteudo){
+    return tentar(function(){ return d.getFileHandle(nome, {create:true}).then(function(h){ return h.createWritable(); })
+      .then(function(w){ return w.write(conteudo).then(function(){ return w.close(); }, function(e){ try{ w.abort(); }catch(x){} throw e; }); }); }, 5);
+  }
+  function lerArquivo(cam){ var p = cam.split('/'), n = p.pop(); return dir(p.join('/'), false).then(function(d){ return d.getFileHandle(n); }).then(function(h){ return h.getFile(); }); }
+  function listar(cam){ return dir(cam).then(function(d){ return (async function(){ var o = []; for await (var e of d.values()){ if(e.kind==='file') o.push(e.name); } return o; })(); }); }
+  function idb(){ return new Promise(function(ok, er){ var r = indexedDB.open('uo-espelho', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('h'); }; r.onsuccess = function(){ ok(r.result); }; r.onerror = er; }); }
+  function idbGet(k){ return idb().then(function(db){ return new Promise(function(ok){ var t = db.transaction('h').objectStore('h').get(k); t.onsuccess = function(){ ok(t.result); }; t.onerror = function(){ ok(null); }; }); }); }
+  function idbSet(k, v){ return idb().then(function(db){ return new Promise(function(ok){ var tx = db.transaction('h','readwrite'); tx.objectStore('h').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); }); }
+  function urlAnexo(cam){ return HOST + cam.split('/').map(encodeURIComponent).join('/'); }
+  function b64ParaBlob(b64, mime){ var bin = atob(b64), a = new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:mime||'application/octet-stream'}); }
+
+  // ── anexo enviado no computador vai para a pasta (não para o Drive) ──
+  function gravarAnexo(obra, orcId, nomeArq, blob){
+    var sub = 'anexos/'+san(obra||'sem-obra'), nome = san(String(orcId||'')).replace(/ /g,'_')+'_'+san(nomeArq);
+    return dir(sub).then(function(d){ return gravar(d, nome, blob); }).then(function(){ return urlAnexo(sub+'/'+nome); });
+  }
+  window.fetch = function(input, init){
+    var url = typeof input==='string' ? input : (input && input.url);
+    if(ESP.ok && typeof SCRIPT_URL!=='undefined' && SCRIPT_URL && url && url.indexOf(SCRIPT_URL)===0 && init && init.body instanceof URLSearchParams && init.body.get('tipo')==='upload_arquivo'){
+      var b = init.body;
+      return gravarAnexo(b.get('obra'), b.get('orcId'), b.get('fileName'), b64ParaBlob(b.get('base64'), b.get('mimeType')))
+        .then(function(u){ setTimeout(function(){ ESP.espelhar(true); }, 4000); return new Response(JSON.stringify({status:'ok', url:u, local:true}), {status:200, headers:{'Content-Type':'application/json'}}); })
+        .catch(function(e){ console.warn('[pasta] falhou, enviando ao Drive', e); return _fetchBase(input, init); });
+    }
+    return _fetchBase(input, init);
+  };
+
+  // ── abrir anexo da pasta ──────────────────────────────────────
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="'+HOST+'"]') : null; if(!a) return;
+    e.preventDefault(); e.stopPropagation();
+    if(!ESP.ok){
+      mostrarNotify('n-warn','warn', suporta ? '📁 Conecte a pasta dos anexos (barra lateral) para abrir este arquivo.' : '📁 Este anexo está na pasta da rede da Unimed. Abra pelo computador.');
+      return;
+    }
+    var cam = decodeURIComponent(a.href.slice(HOST.length)), titulo = cam.split('/').pop().replace(/^[^_]*_/,'');
+    var win = window.open('', '_blank');
+    lerArquivo(cam).then(function(f){
+      var u = URL.createObjectURL(f);
+      if(win){ win.document.write('<title>'+titulo+'</title><body style="margin:0;font:13px sans-serif"><div style="padding:8px 12px;background:#00843D;color:#fff;display:flex;gap:12px">📄 '+titulo+' <span style="opacity:.7">· '+cam+'</span><a href="'+u+'" download="'+titulo+'" style="margin-left:auto;color:#fff;font-weight:bold">⬇ Baixar</a></div><iframe src="'+u+'" style="border:0;width:100%;height:calc(100vh - 36px)"></iframe></body>'); win.document.close(); }
+    }).catch(function(){ if(win) win.close(); mostrarNotify('n-err','err','❌ Arquivo não encontrado na pasta (movido ou excluído).'); });
+  }, true);
+
+  // ── cópia JSON (espelho) dos dados do Sheets ──────────────────
+  var _espelhando = false, _ultimoEspelho = 0;
+  function registros(){
+    var obras = {}, orcs = {}, notas = {};
+    Object.keys(state.obras||{}).forEach(function(u){ (state.obras[u]||[]).forEach(function(o){ var c = JSON.parse(JSON.stringify(o)); c.unidade = c.unidade||u; Object.keys(c).forEach(function(k){ if(k.charAt(0)==='_') delete c[k]; }); obras[arq(c.id)] = c; }); });
+    Object.keys(state.orcs||{}).forEach(function(u){ (state.orcs[u]||[]).forEach(function(q){ var c = JSON.parse(JSON.stringify(q)); c.unidade = c.unidade||u; Object.keys(c).forEach(function(k){ if(k.charAt(0)==='_') delete c[k]; }); orcs[arq(c.id)] = c; }); });
+    if(window.NF && NF.db) NF.db.itens.forEach(function(i){ var c = Object.assign({}, i); delete c.sync; notas[arq(c.id)] = c; });
+    return {obras:obras, orcamentos:orcs, notas:notas};
+  }
+  function moverParaLixeira(url){
+    if(String(url).indexOf(HOST)!==0) return Promise.resolve();
+    var cam = decodeURIComponent(url.slice(HOST.length)), p = cam.split('/'), n = p.pop();
+    return lerArquivo(cam).then(function(f){ return dir('anexos/_lixeira').then(function(lx){ return gravar(lx, Date.now()+'_'+n, f); }); })
+      .then(function(){ return dir(p.join('/'), false).then(function(d){ return d.removeEntry(n); }); }).catch(function(){});
+  }
+  ESP.espelhar = function(forcar){
+    if(!ESP.ok || _espelhando) return Promise.resolve();
+    if(typeof _filaReenvio!=='undefined' && _filaReenvio.length) return Promise.resolve();   // espera o Sheets confirmar
+    var R = registros(), total = Object.keys(R.obras).length + Object.keys(R.orcamentos).length;
+    if(!total) return Promise.resolve();   // nada carregado ainda: não apaga a cópia
+    if(!forcar && Date.now()-_ultimoEspelho < 20000) return Promise.resolve();
+    _espelhando = true; _ultimoEspelho = Date.now();
+    var escritos = 0, removidos = 0;
+    return ['obras','orcamentos','notas'].reduce(function(pr, tab){ return pr.then(function(){
+      return dir(tab).then(function(d){ return listar(tab).then(function(existentes){
+        var alvo = R[tab], ops = [];
+        Object.keys(alvo).forEach(function(nome){
+          var txt = JSON.stringify(alvo[nome], null, 1), chave = tab+'/'+nome;
+          if(ESP.cache[chave]===txt) return;
+          ops.push(function(){
+            var anterior = ESP.cache[chave];
+            return gravar(d, nome, txt).then(function(){
+              escritos++; ESP.cache[chave] = txt;
+              if(tab==='orcamentos' && anterior){   // anexo removido do orçamento → lixeira
+                try{ var a = JSON.parse(anterior).arquivosLinks||[], b = alvo[nome].arquivosLinks||[];
+                  return Promise.all(a.filter(function(x){ return !b.some(function(y){ return y.url===x.url; }); }).map(function(x){ return moverParaLixeira(x.url); })); }catch(e){}
+              }
+            });
+          });
+        });
+        // registro excluído no Sheets → sai da cópia (só se a lista atual não estiver vazia)
+        if(Object.keys(alvo).length || tab==='notas') existentes.filter(function(n){ return /\.json$/.test(n) && !alvo[n]; }).forEach(function(n){
+          ops.push(function(){
+            var chave = tab+'/'+n;
+            var conhecido = tab==='orcamentos' ? (ESP.prev[n] || null) : null;
+            return (tab==='orcamentos' ? (conhecido ? Promise.resolve(conhecido) : lerArquivo(tab+'/'+n).then(function(f){ return f.text(); }).then(function(t){ return JSON.parse(t); }))
+                .then(function(q){ return Promise.all((q.arquivosLinks||[]).map(function(x){ return moverParaLixeira(x.url); })); }).catch(function(){}) : Promise.resolve())
+              .then(function(){ return d.removeEntry(n); }).then(function(){ removidos++; delete ESP.cache[chave]; }).catch(function(){});
+          });
+        });
+        return ops.reduce(function(p2, op){ return p2.then(op); }, Promise.resolve());
+      }); });
+    }); }, Promise.resolve()).then(function(){
+      ESP.prev = R.orcamentos;
+      ESP.ultimo = new Date();
+      return dir('').then(function(d){ return gravar(d, 'ultima-copia.txt', 'Cópia do Google Sheets atualizada em '+ESP.ultimo.toLocaleString('pt-BR')+'\r\n'+Object.keys(R.obras).length+' obras · '+Object.keys(R.orcamentos).length+' orçamentos · '+Object.keys(R.notas).length+' notas\r\n'); });
+    }).then(function(){ _espelhando = false; painel(); if(escritos||removidos) console.log('[pasta] cópia atualizada:', escritos, 'gravado(s),', removidos, 'removido(s)'); })
+      .catch(function(e){ _espelhando = false; console.warn('[pasta] cópia falhou', e); });
+  };
+
+  // ── trazer anexos que estão no Google Drive para a pasta ──────
+  ESP.trazerDoDrive = function(){
+    if(!ESP.ok) return alert('Conecte a pasta primeiro.');
+    var lista = [];
+    Object.keys(state.orcs||{}).forEach(function(u){ (state.orcs[u]||[]).forEach(function(q){ (q.arquivosLinks||[]).forEach(function(l, i){ if(/drive\.google\.com/.test(l.url)) lista.push({u:u, q:q, i:i, l:l}); }); }); });
+    if(!lista.length) return mostrarNotify('n-ok','ok','📁 Todos os anexos já estão na pasta.');
+    if(!confirm('Copiar '+lista.length+' anexo(s) do Google Drive para a pasta "'+ESP.nome+'"?\nOs links dos orçamentos passam a apontar para a pasta (o arquivo no Drive é mantido).')) return;
+    var ok = 0, falha = 0, alterados = {};
+    mostrarNotify('n-ok','ok','⏳ Copiando '+lista.length+' anexo(s)...');
+    lista.reduce(function(pr, x, k){ return pr.then(function(){
+      var m = String(x.l.url).match(/\/d\/([-\w]{20,})/) || String(x.l.url).match(/[?&]id=([-\w]{20,})/); if(!m){ falha++; return; }
+      var req = window.AUTH && AUTH.token ? AUTH.api({tipo:'baixar_arquivo', fileId:m[1]})
+        : _fetchBase(SCRIPT_URL, {method:'POST', body:new URLSearchParams({tipo:'baixar_arquivo', fileId:m[1]})}).then(function(r){ return r.json(); });
+      return req.then(function(f){
+        if(!f || f.status!=='ok') throw new Error(f && f.msg);
+        return gravarAnexo(x.q.obra, x.q.id, f.nome||x.l.nome, b64ParaBlob(f.base64, f.mime)).then(function(u){ x.q.arquivosLinks[x.i] = {nome:x.l.nome, url:u}; alterados[x.u+'|'+x.q.id] = x; ok++; });
+      }).catch(function(){ falha++; });
+    }); }, Promise.resolve()).then(function(){
+      Object.keys(alterados).forEach(function(k){ var x = alterados[k]; enviarSheets(Object.assign({tipo:'orcamento', unidade:x.u}, x.q)); });
+      saveLocal();
+      mostrarNotify(falha?'n-warn':'n-ok', falha?'warn':'ok', '📁 '+ok+' anexo(s) copiados para a pasta'+(falha?' · '+falha+' não puderam ser copiados (continuam no Drive)':'')+'.');
+      painel();
+    });
+  };
+
+  // ── conexão com a pasta (opcional; não bloqueia o tablet) ─────
+  function preparar(d){
+    ESP.dir = d; ESP.nome = d.name; ESP.ok = true; ESP.estado = 'ok';
+    return Promise.all(['obras','orcamentos','notas','anexos'].map(function(n){ return d.getDirectoryHandle(n, {create:true}); }))
+      .then(function(){ return d.getFileHandle('LEIA-ME.txt').catch(function(){ return gravar(d, 'LEIA-ME.txt', 'UNIMED OBRAS — PASTA DE ANEXOS E CÓPIA DOS DADOS\r\n\r\nOs dados oficiais ficam no Google Sheets (abrem no tablet/celular).\r\nanexos/<obra>/   → PDFs dos orçamentos (anexos/_lixeira guarda os removidos)\r\nobras/ orcamentos/ notas/ → cópia JSON automática (backup e relatórios no Excel)\r\n\r\nNão edite os arquivos JSON: eles são regravados a cada sincronização.\r\nExcel: Dados > Obter Dados > De Arquivo > De Pasta.\r\n'); }); })
+      .then(function(){ painel(); setTimeout(function(){ ESP.espelhar(true); }, 1500); });
+  }
+  ESP.conectar = function(){
+    if(!suporta) return alert('Este aparelho não acessa pastas da rede. No computador, use Chrome ou Edge.');
+    idbGet('dir').then(function(d){
+      if(d) return d.requestPermission({mode:'readwrite'}).then(function(st){ if(st==='granted') return preparar(d); throw new Error('permissão negada'); });
+      throw new Error('sem pasta');
+    }).catch(function(){
+      return window.showDirectoryPicker({id:'unimed-obras-anexos', mode:'readwrite'}).then(function(d){ return idbSet('dir', d).then(function(){ return preparar(d); }); });
+    }).catch(function(e){ if(e && e.name!=='AbortError') alert('Não foi possível usar a pasta: '+e.message); });
+  };
+  ESP.trocar = function(){
+    window.showDirectoryPicker({id:'unimed-obras-anexos', mode:'readwrite'}).then(function(d){ ESP.cache = {}; return idbSet('dir', d).then(function(){ return preparar(d); }); }).catch(function(){});
+  };
+  function painel(){
+    var box = document.getElementById('esp-box');
+    if(!box){
+      var ref = document.querySelector('.sb-url-box'); if(!ref) return;
+      box = document.createElement('div'); box.id = 'esp-box'; box.className = 'sb-url-box'; box.style.marginTop = '8px';
+      ref.parentNode.insertBefore(box, ref.nextSibling);
+    }
+    if(!suporta){ box.innerHTML = '<label>Pasta dos anexos</label><div style="font-size:11px;color:rgba(255,255,255,.7)">Disponível no computador (Chrome/Edge). Aqui os anexos novos vão para o Google Drive.</div>'; return; }
+    box.innerHTML = '<label>Pasta dos anexos</label>'+(ESP.ok
+      ? '<div style="font-size:12px;color:#fff">📁 '+ESP.nome+'</div><div style="font-size:10px;color:rgba(255,255,255,.55);margin-top:3px">Cópia: '+(ESP.ultimo ? ESP.ultimo.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : 'preparando...')+' · <a href="#" style="color:#fff" onclick="ESPELHO.trazerDoDrive();return false">trazer anexos do Drive</a> · <a href="#" style="color:#fff" onclick="ESPELHO.trocar();return false">trocar</a></div>'
+      : '<button onclick="ESPELHO.conectar()" style="margin-top:4px;width:100%;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font:600 12px var(--font);cursor:pointer">📁 '+(ESP.nome ? 'Reconectar "'+ESP.nome+'"' : 'Conectar pasta da rede')+'</button>');
+  }
+
+  // ── inicialização ─────────────────────────────────────────────
+  function iniciar(){
+    // window.__PASTA_TESTE__ só existe em testes automatizados
+    if(suporta) (window.__PASTA_TESTE__ ? window.__PASTA_TESTE__() : idbGet('dir')).then(function(d){
+      if(!d) return;
+      ESP.nome = d.name;
+      return d.queryPermission({mode:'readwrite'}).then(function(st){ if(st==='granted') return preparar(d); });
+    }).catch(function(){});
+    var tenta = function(){
+      if(typeof renderPage!=='function' || typeof state==='undefined') return setTimeout(tenta, 150);
+      var rp = renderPage;
+      window.renderPage = renderPage = function(){ rp.apply(this, arguments); painel(); if(ESP.ok) setTimeout(ESP.espelhar, 800); };
+      painel();
+      setInterval(function(){ if(ESP.ok) ESP.espelhar(); }, 60000);
+    };
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', tenta); else tenta();
+  }
+  iniciar();
 })();
 </script>
 </body>
