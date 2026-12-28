@@ -1166,7 +1166,7 @@ function sanitizarObras(obrasRaw){
 function carregarDoSheets(cb){
   if(!SCRIPT_URL){ if(cb) cb(false); return; }
   if(Date.now() < _syncPausadoAte){ if(cb) cb(false); return; }
-  if(_filaReenvio.length > 0){ _carregarAdiado = true; if(cb) cb(false); return; } // aguarda fila esvaziar (recarrega logo que esvaziar)
+  if(_filaReenvio.length > 0 && !((_filaReenvio[0].tentativas||0) >= 2)){ _carregarAdiado = true; if(cb) cb(false); return; } // aguarda fila esvaziar (recarrega logo que esvaziar)
   setSyncStatus('⏳ Sincronizando...');
   gsFetch(SCRIPT_URL, {tipo:'carregar', ts:Date.now()}, function(err, data){
     if(err || !data){
@@ -3673,6 +3673,17 @@ function _processarFila(){
   }
   function falhaRede(){
     item.tentativas = (item.tentativas||0)+1;
+    // Fila travada: carrega os dados mesmo assim (as alterações locais pendentes são preservadas)
+    if(item.tentativas === 2 && _carregarAdiado){ _carregarAdiado = false; setTimeout(function(){ _syncPausadoAte = 0; carregarDoSheets(); }, 300); }
+    // POST bloqueado (rede/navegador): tenta pelo modo de contingência (GET/JSONP)
+    if(item.tentativas >= 2 && !item._viaGet){
+      var qs2 = Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
+      if(qs2.length < 7000){ item._viaGet = 1; return gsFetch(SCRIPT_URL, params, function(err, data){ item._viaGet = 0; if(err || !data) return falhaRede2(); window._postBloqueado = 1; tratar(data); }); }
+    }
+    falhaRede2();
+  }
+  function falhaRede2(){
+    if(item.tentativas >= 4){ falhaServidor('sem resposta do servidor nesta conexão'); return; }
     setSyncStatus('🟠 Sem conexão — '+_filaReenvio.length+' alteração(ões) guardada(s), reenviando...');
     setTimeout(_processarFila, Math.min(60000, 2000*Math.pow(2, item.tentativas-1)));
   }
@@ -3686,10 +3697,17 @@ function _processarFila(){
     mostrarNotify('n-err','err','❌ O Sheets recusou uma alteração ('+(msg||'erro')+'). Clique no status de sincronização para reenviar.');
     setTimeout(_processarFila, 300);
   }
-  if(_srvVersao >= 5){
+  if(_srvVersao >= 5 && window._postBloqueado && !item._viaGet && Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&').length < 7000){
+    item._viaGet = 1; gsFetch(SCRIPT_URL, params, function(err, data){ item._viaGet = 0; if(err || !data){ window._postBloqueado = 0; return falhaRede(); } tratar(data); });
+  } else if(_srvVersao >= 5){
     fetch(SCRIPT_URL, {method:'POST', body:new URLSearchParams(params)})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-      .then(function(data){
+      .then(tratar, falhaRede);
+  } else {
+    var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
+    fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>=0?'&':'?')+qs, {mode:'no-cors'}).then(sucesso).catch(falhaRede);
+  }
+  function tratar(data){
         if(data && data.status==='ok') return sucesso();
         if(data && data.codigo==='AUTH'){ // sessão expirou: guarda e reenvia após o login
           _enviando = false; setSyncStatus('🔒 Entre novamente para enviar '+_filaReenvio.length+' alteração(ões)');
@@ -3701,11 +3719,6 @@ function _processarFila(){
           _limparSujos(); _carregarAdiado = true; setTimeout(_processarFila, 200); return;
         }
         falhaServidor(data && data.msg);
-      })
-      .catch(falhaRede);
-  } else {
-    var qs = Object.keys(params).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
-    fetch(SCRIPT_URL+(SCRIPT_URL.indexOf('?')>=0?'&':'?')+qs, {mode:'no-cors'}).then(sucesso).catch(falhaRede);
   }
 }
 window.addEventListener('beforeunload', function(e){ _salvarFila(); });
