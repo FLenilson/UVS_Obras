@@ -149,6 +149,7 @@ button{cursor:pointer}
 
 .notify{display:none;padding:11px 16px;border-radius:9px;font-size:13px;margin-bottom:18px;align-items:center;gap:8px;font-weight:500}
 .notify.show{display:flex}
+.ob-filtro{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.ob-chip{border:1px solid var(--border);background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:12px;color:var(--txt2);cursor:pointer}.ob-chip b{margin-left:3px;color:var(--txt)}.ob-chip:hover{border-color:var(--g)}.ob-chip.on{background:var(--g);border-color:var(--g);color:#fff}.ob-chip.on b{color:#fff}
 .notify.ok{background:#ECFDF5;color:var(--ok);border:1px solid var(--gb)}
 .notify.warn{background:#FFFBEB;color:var(--warn);border:1px solid #FDE68A}
 .notify.err{background:#FEF2F2;color:var(--err);border:1px solid #FECACA}
@@ -646,6 +647,7 @@ tbody tr:hover td{background:#F9FAFB}
 
       <div class="card" id="card-obras-cad">
         <div class="sec-t">Obras cadastradas — <span id="lbl-unit-obras">Matriz</span></div>
+        <div class="ob-filtro" id="ob-filtro"></div>
         <div class="obras-list" id="lista-obras"></div>
         <div id="empty-obras" style="text-align:center;padding:28px;color:var(--txt3)">
           <div style="font-size:28px;margin-bottom:8px">📋</div>
@@ -1966,9 +1968,16 @@ function renderObras(){
   var lista = document.getElementById('lista-obras');
   var empty = document.getElementById('empty-obras');
   document.getElementById('uh-count-cad').textContent = obras.length;
+  var fin = function(o){ return typeof _obraFinalizada==='function' ? _obraFinalizada(o) : /conclu/i.test(o.status||''); };
+  var nFin = obras.filter(fin).length, nAnd = obras.length - nFin, filtro = window._obFiltro || 'andamento';
+  var fb = document.getElementById('ob-filtro');
+  if(fb) fb.innerHTML = obras.length ? [['andamento','🚧 Em andamento',nAnd],['encerradas','🏁 Encerradas',nFin],['todas','Todas',obras.length]].map(function(f){
+    return '<button class="ob-chip'+(filtro===f[0]?' on':'')+'" onclick="window._obFiltro=\''+f[0]+'\';renderObras()">'+f[1]+' <b>'+f[2]+'</b></button>'; }).join('') : '';
   if(!obras.length){ lista.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
-  lista.innerHTML = obras.map(function(o,i){
+  var vis = obras.map(function(o,i){ return {o:o, i:i}; }).filter(function(x){ return filtro==='todas' || (filtro==='encerradas') === fin(x.o); });
+  if(!vis.length){ lista.innerHTML = '<div style="text-align:center;padding:22px;color:var(--txt3);font-size:13px">'+(filtro==='encerradas'?'Nenhuma obra encerrada nesta unidade.':'Nenhuma obra em andamento nesta unidade.')+'</div>'; return; }
+  lista.innerHTML = vis.map(function(x){ var o = x.o, i = x.i;
     var custo = custoTotalObra(o);
     var nprest = (o.prestadores||[]).length;
     return `<div>
@@ -5801,6 +5810,152 @@ function gerarRelatorioFiltrado(){
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', tenta); else tenta();
   }
   iniciar();
+})();
+</script>
+<!-- ═══ ALERTA DE CHUVA ═══ -->
+<style>
+.ch-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:0 0 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);border-left:5px solid var(--info)}
+.ch-card.bad{border-left-color:var(--err)}.ch-card.warn{border-left-color:var(--warn)}.ch-card.good{border-left-color:var(--g)}
+.ch-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ch-kick{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3)}
+.ch-pill{font-size:10px;border-radius:20px;padding:2px 9px;background:#DBEAFE;color:#1E40AF;font-weight:700}
+.ch-card.bad .ch-pill{background:#FEE2E2;color:#991B1B}.ch-card.warn .ch-pill{background:#FEF3C7;color:#92400E}.ch-card.good .ch-pill{background:var(--gl);color:var(--g)}
+.ch-src{margin-left:auto;font-size:10.5px;color:var(--txt3)}.ch-src button{border:0;background:none;color:var(--g);cursor:pointer;font:inherit;font-weight:700;padding:0 0 0 6px}
+.ch-head{font-size:16px;font-weight:700;color:var(--txt);line-height:1.35;margin:6px 0 2px}
+.ch-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.ch-d{border:1px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;background:#FAFBFC;font-size:11px;color:var(--txt2);line-height:1.35}
+.ch-d b{display:block;font-size:11.5px;color:var(--txt)}.ch-d .i{font-size:20px;line-height:1.3}.ch-d .mm{font-weight:700;color:var(--txt)}
+.ch-d.chuva{background:#EFF6FF;border-color:#BFDBFE}.ch-d.forte{background:#FEF2F2;border-color:#FECACA}.ch-d.forte .mm{color:var(--err)}
+.ch-obras{margin-top:10px;display:grid;gap:6px}
+.ch-ob{font-size:12.5px;color:var(--txt2);line-height:1.5;border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:8px;padding:7px 10px;background:#FFFBEB}
+.ch-ob.bad{border-left-color:var(--err);background:#FEF2F2}.ch-ob b{color:var(--txt)}
+.ch-cfg{font-size:11.5px;color:var(--txt3);margin-top:8px}
+@media(max-width:700px){.ch-dias{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script>
+/* ══ ALERTA DE PREVISÃO DE CHUVA — Unimed Obras ══════════════════
+   Fonte: Open-Meteo (gratuito, sem chave). Previsão de 7 dias por
+   unidade; avisa quando a chuva coincide com obras em andamento que
+   têm serviços sensíveis (concreto, cobertura, terraplenagem, pintura
+   externa...). Cache de 3 h; funciona no PC e no tablet.          */
+(function(){
+  var COORD = {
+    'Matriz':             [-14.6229, -57.4933, 'Tangará da Serra'],
+    'CMU':                [-14.6229, -57.4933, 'Tangará da Serra'],
+    'Oncologia':          [-14.6229, -57.4933, 'Tangará da Serra'],
+    'Campo Novo Parecis': [-13.6587, -57.8907, 'Campo Novo do Parecis'],
+    'Sapezal':            [-13.5425, -58.8146, 'Sapezal'],
+    'Barra do Bugres':    [-15.0725, -57.1878, 'Barra do Bugres']
+  };
+  var LIM = { chuva:{prob:60, mm:5}, forte:{mm:20, prob:70, mmProb:10} };   // forte: ≥20 mm, ou ≥10 mm com ≥70%
+  var SENS = /concret|laje|funda[cç]|sapata|estaca|baldrame|terrapl|escava|aterro|compacta|cobert|telhad|telha|calha|impermeab|pintura\s*ext|fachada|textura|asfalt|paviment|cal[cç]ada|piso\s*ext|muro|alvenaria|reboco|chapisco|drenag|esgoto|rede\s*pluv|estrutura\s*met|serralh|solda|demoli|paisag|jardim|externa|el[eé]trica\s*ext|poste|spda|para-?raio/i;
+  var KEY = 'uo-chuva-v1', TTL = 3*3600000, _carregando = {};
+  var DS = ['dom','seg','ter','qua','qui','sex','sáb'];
+
+  function esc(s){ return typeof escH==='function' ? escH(s==null?'':String(s)) : String(s==null?'':s).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
+  function cache(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+  function gravar(c){ try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
+  function icone(cod, mm){ if(cod>=95) return '⛈️'; if(mm>=20 || cod>=63 && cod<70 || cod>=81) return '🌧️'; if(cod>=51 || mm>=1) return '🌦️'; if(cod>=2) return '⛅'; return '☀️'; }
+  function nivel(d){ if(d.mm>=LIM.forte.mm || (d.mm>=LIM.forte.mmProb && d.prob>=LIM.forte.prob)) return 'forte'; if(d.prob>=LIM.chuva.prob && d.mm>=LIM.chuva.mm) return 'chuva'; return ''; }
+  function nomeDia(iso, i){ var p = iso.split('-'), dt = new Date(+p[0], p[1]-1, +p[2]); return (i===0?'Hoje':i===1?'Amanhã':DS[dt.getDay()])+' '+p[2]+'/'+p[1]; }
+
+  function buscar(u){
+    var c = COORD[u]; if(!c || _carregando[u]) return;
+    _carregando[u] = 1;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude='+c[0]+'&longitude='+c[1]+
+      '&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,wind_gusts_10m_max&timezone=America%2FCuiaba&forecast_days=7';
+    (window.__fetchOriginal || fetch)(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){
+      var d = j.daily, dias = d.time.map(function(t, i){ return { data:t, cod:+d.weather_code[i]||0, mm:Math.round((+d.precipitation_sum[i]||0)*10)/10, prob:+d.precipitation_probability_max[i]||0, tmax:Math.round(+d.temperature_2m_max[i]||0), raj:Math.round(+d.wind_gusts_10m_max[i]||0) }; });
+      var cc = cache(); cc[u] = { em: Date.now(), dias: dias }; gravar(cc);
+      delete _carregando[u]; injetar(); avisar(u);
+    }).catch(function(e){ console.warn('[chuva]', e); delete _carregando[u]; var cc = cache(); if(cc[u]){ cc[u].falhaEm = Date.now(); gravar(cc); } injetar(); });
+  }
+
+  // Obras ativas da unidade com serviços sensíveis à chuva
+  function obrasSensiveis(u){
+    return (state.obras[u]||[]).filter(function(o){ return !(typeof _obraFinalizada==='function' && _obraFinalizada(o)) && !/planejada|licita|cota|aguardando/i.test(o.status||''); }).map(function(o){
+      var serv = [];
+      (o.prestadores||[]).forEach(function(p){ if((+p.pct||0) >= 100) return; var t = (p.servico||'')+' '+(p.atividade||''); if(SENS.test(t)) serv.push((p.servico||p.atividade||'').trim()+(p.nome?' ('+p.nome+')':'')); });
+      if(!serv.length && SENS.test((o.atividade||'')+' '+(o.tipo||''))) serv.push((o.atividade||o.tipo).trim());
+      return { o:o, serv:serv };
+    }).filter(function(x){ return x.serv.length; });
+  }
+
+  function analisar(u){
+    var c = cache()[u]; if(!c) return null;
+    var hoje = new Date(); hoje = hoje.getFullYear()+'-'+('0'+(hoje.getMonth()+1)).slice(-2)+'-'+('0'+hoje.getDate()).slice(-2);
+    var dias = c.dias.filter(function(d){ return d.data >= hoje; }); if(!dias.length) return null;
+    dias.forEach(function(d){ d.nv = nivel(d); });
+    var chuvosos = dias.filter(function(d){ return d.nv; }), fortes = dias.filter(function(d){ return d.nv==='forte'; });
+    var prox = dias.slice(0, 3).filter(function(d){ return d.nv; });
+    return { c:c, dias:dias, chuvosos:chuvosos, fortes:fortes, prox:prox, sens:obrasSensiveis(u) };
+  }
+
+  function cartao(u){
+    var A = analisar(u), loc = COORD[u] ? COORD[u][2] : u;
+    if(!A) return navigator.onLine===false ? '' : '<div class="ch-card"><div class="ch-top"><span class="ch-kick">🌦️ Previsão de chuva · '+esc(loc)+'</span><span class="ch-src">Carregando previsão…</span></div></div>';
+    var tom = A.prox.some(function(d){ return d.nv==='forte'; }) && A.sens.length ? 'bad' : (A.prox.length && A.sens.length) || A.fortes.length ? 'warn' : A.chuvosos.length ? '' : 'good';
+    var pill = {bad:'Reprogramar serviços', warn:'Atenção', '':'Chuva prevista', good:'Tempo firme'}[tom];
+    var head;
+    if(!A.chuvosos.length) head = 'Sem chuva relevante nos próximos '+A.dias.length+' dias em '+esc(loc)+'. Bom período para serviços externos.';
+    else {
+      var p = A.chuvosos[0], i = A.dias.indexOf(p);
+      head = (p.nv==='forte' ? 'Chuva <span style="color:var(--err)">forte</span>' : 'Chuva')+' prevista '+(i===0?'hoje':i===1?'amanhã':'em '+nomeDia(p.data, i).toLowerCase())+' ('+String(p.mm).replace('.',',')+' mm, '+p.prob+'%)';
+      head += A.chuvosos.length>1 ? ' e em mais '+(A.chuvosos.length-1)+(A.chuvosos.length-1===1?' dia':' dias')+' da semana.' : '.';
+    }
+    var h = '<div class="ch-card '+tom+'"><div class="ch-top"><span class="ch-kick">🌦️ Previsão de chuva · '+esc(loc)+'</span><span class="ch-pill">'+pill+'</span>'+
+      '<span class="ch-src">Open-Meteo · '+new Date(A.c.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(A.c.falhaEm?' (sem conexão)':'')+'<button onclick="CHUVA.atualizar()" title="Atualizar previsão">↻</button></span></div>'+
+      '<div class="ch-head">'+head+'</div><div class="ch-dias">'+A.dias.map(function(d, i){
+        return '<div class="ch-d '+d.nv+'" title="Rajada até '+d.raj+' km/h"><b>'+nomeDia(d.data, i)+'</b><div class="i">'+icone(d.cod, d.mm)+'</div><span class="mm">'+String(d.mm).replace('.',',')+' mm</span><br>'+d.prob+'% · '+d.tmax+'°</div>';
+      }).join('')+'</div>';
+    if(A.chuvosos.length && A.sens.length){
+      var DL = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+      var dl = A.chuvosos.slice(0,3).map(function(d){ var i = A.dias.indexOf(d), q = d.data.split('-'); return i===0 ? 'hoje' : i===1 ? 'amanhã' : DL[new Date(+q[0], q[1]-1, +q[2]).getDay()]+' ('+q[2]+'/'+q[1]+')'; });
+      var dTxt = dl.length>1 ? dl.slice(0,-1).join(', ')+' e '+dl[dl.length-1] : dl[0];
+      h += '<div class="ch-obras">'+A.sens.slice(0,4).map(function(x){
+        return '<div class="ch-ob '+(tom==='bad'?'bad':'')+'">🏗️ <b>'+esc(x.o.nome)+'</b>: '+esc(x.serv.slice(0,3).join('; '))+(x.serv.length>3?' e mais '+(x.serv.length-3):'')+'. Evite concretagem, cobertura e serviços externos: <b>'+esc(dTxt)+'</b>; proteja material e registre a chuva como ocorrência se parar a obra.</div>';
+      }).join('')+(A.sens.length>4?'<div class="ch-cfg">+ '+(A.sens.length-4)+' obra(s) com serviços externos.</div>':'')+'</div>';
+    } else if(A.chuvosos.length) h += '<div class="ch-cfg">Nenhuma obra em andamento com serviço externo pendente nesta unidade.</div>';
+    return h+'</div>';
+  }
+
+  function injetar(){
+    if(typeof state==='undefined' || state.menu!=='dashboard') return;
+    var pg = document.getElementById('pg-dashboard'); if(!pg) return;
+    var ant = pg.querySelector('.ch-card'); if(ant) ant.remove();
+    var u = state.unit, c = cache()[u];
+    if(!c || Date.now()-c.em > TTL) buscar(u);
+    else if(c) setTimeout(function(){ avisar(u); }, 0);
+    var html = cartao(u); if(!html) return;
+    var ref = pg.querySelector('.st-sec') || pg.querySelector('.custo-total-card');
+    if(!ref) return;
+    ref.insertAdjacentHTML(ref.classList.contains('st-sec') ? 'beforebegin' : 'afterend', html);
+  }
+
+  // Aviso uma vez por dia por unidade: chuva forte em até 2 dias + obra sensível
+  function avisar(u){
+    var A = analisar(u); if(!A || !A.sens.length) return;
+    var f = A.dias.slice(0, 3).filter(function(d){ return d.nv==='forte'; })[0]; if(!f) return;
+    var k = 'uo-chuva-aviso-'+u, hoje = new Date().toDateString();
+    try{ if(localStorage.getItem(k)===hoje) return; localStorage.setItem(k, hoje); }catch(e){}
+    var i = A.dias.indexOf(f), txt = '🌧️ Chuva forte '+(i===0?'hoje':i===1?'amanhã':nomeDia(f.data, i))+' em '+COORD[u][2]+' ('+String(f.mm).replace('.',',')+' mm): '+A.sens.length+' obra(s) com serviço externo.';
+    var n = document.getElementById('n-warn');
+    if(n){ var orig = n.innerHTML; n.innerHTML = txt; n.classList.add('show'); setTimeout(function(){ n.classList.remove('show'); n.innerHTML = orig; }, 9000); }
+  }
+
+  window.CHUVA = {
+    atualizar: function(){ var cc = cache(); delete cc[state.unit]; gravar(cc); injetar(); },
+    analisar: analisar, COORD: COORD, LIM: LIM
+  };
+
+  function integrar(){
+    if(typeof renderPage!=='function' || typeof state==='undefined') return setTimeout(integrar, 150);
+    var rp = renderPage;
+    window.renderPage = renderPage = function(){ var r = rp.apply(this, arguments); try{ injetar(); }catch(e){ console.warn('[chuva]', e); } return r; };
+    injetar();
+    setInterval(function(){ var c = typeof state!=='undefined' && cache()[state.unit]; if(state.menu==='dashboard' && (!c || Date.now()-c.em > TTL)) buscar(state.unit); }, 10*60000);
+  }
+  setTimeout(integrar, 300);   // depois do módulo de storytelling
 })();
 </script>
 </body>
